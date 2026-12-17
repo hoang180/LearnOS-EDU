@@ -1536,30 +1536,6 @@ textarea:focus {
 .access-submit:hover { background: var(--accent-hover); color: var(--on-accent); }
 .access-panel button:disabled { opacity: 0.65; cursor: wait; }
 .access-error { margin-top: 14px; color: var(--gap); font-size: 0.85rem; }
-.access-demo-box {
-  margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--navy);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-.access-demo-box button {
-  border: 1px solid var(--line-focus);
-  background: var(--tint);
-  color: var(--accent-light);
-  border-radius: 6px;
-  padding: 5px 10px;
-  font-size: 0.77rem;
-  font-weight: 650;
-  cursor: pointer;
-}
 .access-register { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: 0.83rem; margin-top: 18px; }
 .access-register button { border: 0; background: transparent; color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 

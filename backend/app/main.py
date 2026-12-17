@@ -29,14 +29,25 @@ async def lifespan(app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_apply_sqlite_column_migrations)
 
-    # Tự động nạp dữ liệu mẫu ban đầu khi triển khai lần đầu (DB còn trống)
-    if settings.AUTO_SEED_DEMO:
-        async with AsyncSessionLocal() as session:
-            has_user = await session.scalar(select(User.id).limit(1))
-            has_course = await session.scalar(select(Course.id).limit(1))
+    # Khởi tạo sạch: chỉ tạo tài khoản Admin mặc định nếu CSDL hoàn toàn trống (không nạp dữ liệu giả)
+    async with AsyncSessionLocal() as session:
+        has_user = await session.scalar(select(User.id).limit(1))
+        has_course = await session.scalar(select(Course.id).limit(1))
         if not has_user and not has_course:
-            from seed_data import seed_data
-            await seed_data()
+            if settings.AUTO_SEED_DEMO:
+                from seed_data import seed_data
+                await seed_data()
+            else:
+                from app.core.security import hash_password
+                session.add(
+                    User(
+                        email=settings.INITIAL_ADMIN_EMAIL.strip().lower(),
+                        hashed_password=hash_password(settings.INITIAL_ADMIN_PASSWORD),
+                        full_name=settings.INITIAL_ADMIN_NAME.strip(),
+                        role="admin",
+                    )
+                )
+                await session.commit()
     yield
 
 

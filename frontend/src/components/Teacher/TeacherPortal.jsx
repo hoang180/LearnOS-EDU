@@ -927,6 +927,7 @@ export default function TeacherPortal({
                 }}
                 className="portal-select"
               >
+                {courses.length === 0 && <option value="">-- Chưa có khóa học --</option>}
                 {courses.map(c => (
                   <option key={c.id} value={c.id}>{c.title} ({c.code})</option>
                 ))}
@@ -1030,10 +1031,30 @@ export default function TeacherPortal({
         </div>}
       </div>
 
+      {/* Empty state when system starts completely clean with 0 courses */}
+      {!currentCourseId && !['settings', 'students'].includes(activeTab) && (
+        <div className="portal-card glass-panel" style={{ textAlign: 'center', padding: '44px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+          <GraduationCap size={36} className="text-accent" />
+          <h2 className="card-title" style={{ margin: 0 }}>Chưa có khóa học nào trong hệ thống</h2>
+          <p className="card-desc" style={{ maxWidth: '460px', margin: 0 }}>
+            Hãy tạo khóa học đầu tiên để bắt đầu tải giáo trình PDF, trích xuất bản đồ tri thức và mời học viên tham gia.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowAddCourseModal(true)}
+            className="btn-portal btn-primary-gradient btn-sm"
+            style={{ marginTop: '6px' }}
+          >
+            <Plus size={15} />
+            <span>Tạo khóa học đầu tiên</span>
+          </button>
+        </div>
+      )}
+
       {/* ========================================================================= */}
       {/* TAB 1: DOCUMENTS & AI EXTRACTION                                         */}
       {/* ========================================================================= */}
-      {activeTab === 'documents' && (
+      {activeTab === 'documents' && currentCourseId && (
         <div className="documents-grid-layout">
           {/* Left: Upload and AI Extraction */}
           <div className="layout-col-left">
@@ -1245,7 +1266,7 @@ export default function TeacherPortal({
       {/* ========================================================================= */}
       {/* TAB 2: GRAPH STUDIO (DAG EDITOR)                                          */}
       {/* ========================================================================= */}
-      {activeTab === 'studio' && (
+      {activeTab === 'studio' && currentCourseId && (
         <div className="studio-container space-y-6">
           <div className="studio-header-row">
             <div>
@@ -1414,7 +1435,7 @@ export default function TeacherPortal({
       {/* ========================================================================= */}
       {/* TAB 3: QUESTION STUDIO & AI QUIZ GENERATOR                                */}
       {/* ========================================================================= */}
-      {activeTab === 'questions' && (
+      {activeTab === 'questions' && currentCourseId && (
         <div className="questions-container space-y-6">
           <div className="portal-card glass-panel quiz-toolbar-card">
             <div>
@@ -1570,7 +1591,7 @@ export default function TeacherPortal({
       {/* ========================================================================= */}
       {/* TAB 3.5: MULTI-AGENT CLASSROOM SIMULATION & 2-AGENT FEEDBACK (arXiv)      */}
       {/* ========================================================================= */}
-      {activeTab === 'simulation' && (
+      {activeTab === 'simulation' && currentCourseId && (
         <ClassroomSimulationStudio
           courseId={currentCourseId}
           courseTitle={currentCourse?.title}
@@ -1877,7 +1898,7 @@ export default function TeacherPortal({
       {/* ========================================================================= */}
       {/* TAB 5: CLASSROOM RADAR                                                    */}
       {/* ========================================================================= */}
-      {activeTab === 'radar' && (
+      {activeTab === 'radar' && currentCourseId && (
         <div className="radar-container space-y-6">
           <div className="studio-header-row">
             <div>

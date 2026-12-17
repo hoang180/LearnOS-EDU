@@ -27,7 +27,10 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: Optional[str] = None
     GEMINI_MODEL: str = DEFAULT_GEMINI_MODEL
     MAX_EXTRACT_CHARS: int = 100000
-    AUTO_SEED_DEMO: bool = True
+    AUTO_SEED_DEMO: bool = False
+    INITIAL_ADMIN_EMAIL: str = "admin@learnos.edu.vn"
+    INITIAL_ADMIN_PASSWORD: str = "admin123456"
+    INITIAL_ADMIN_NAME: str = "Quản Trị Viên Hệ Thống"
     FRONTEND_DIST_DIR: str = os.path.join(ROOT_DIR, "frontend", "dist")
     
     CORS_ORIGINS: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:4173", "http://localhost:4173"]

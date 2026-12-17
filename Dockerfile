@@ -12,7 +12,7 @@ WORKDIR /app/backend
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    AUTO_SEED_DEMO=true \
+    AUTO_SEED_DEMO=false \
     PORT=8000
 
 COPY backend/requirements.txt ./

@@ -117,25 +117,6 @@ export default function ClassroomSimulationStudio({
     );
   };
 
-  const handlePrefillSampleSubmission = (kind) => {
-    if (!currentConcept) return;
-    if (kind === 'shallow') {
-      setStudentSubmission(
-        `${currentConcept.name} là một khái niệm rất quan trọng trong môn học này, liên quan đến ${currentConcept.description?.split(' ').slice(0, 8).join(' ') || 'dữ liệu'}.`
-      );
-    } else {
-      const prereqNote = prerequisiteConcepts[0]
-        ? ` Dựa trên nền tảng ${prerequisiteConcepts[0].name}, cơ chế này biến đổi đầu vào theo từng bước rõ ràng.`
-        : '';
-      setStudentSubmission(
-        `Bản chất của ${currentConcept.name} là: ${currentConcept.description || 'cơ chế xử lý trọng tâm của học phần'}.${prereqNote} ` +
-        `Vì đầu ra phụ thuộc trực tiếp vào dữ kiện và tham số kiểm soát nên khi thay đổi điều kiện đầu vào sẽ dẫn đến sự dịch chuyển tương ứng của kết quả. ` +
-        `Ví dụ trong bài toán thực tế của môn ${courseTitle || 'học phần'}, ta áp dụng quy trình này để tối ưu độ chính xác. ` +
-        `Tuy nhiên cần lưu ý điều kiện biên và giới hạn giả thiết để tránh nhầm lẫn hoặc áp dụng sai ngữ cảnh.`
-      );
-    }
-  };
-
   const handleRunSimulation = async (e) => {
     e.preventDefault();
     if (!courseId || !currentConcept || isSimulating) return;
@@ -473,23 +454,6 @@ export default function ClassroomSimulationStudio({
                 onChange={(e) => setAssignmentPrompt(e.target.value)}
                 required
               />
-            </div>
-
-            <div className="sim-template-actions">
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => handlePrefillSampleSubmission('shallow')}
-              >
-                <span>Thử mẫu trả lời bề mặt (kiểm tra Critic cắt điểm ảo)</span>
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => handlePrefillSampleSubmission('deep')}
-              >
-                <span>Thử mẫu trả lời sâu (đủ cơ chế & điều kiện biên)</span>
-              </button>
             </div>
 
             <div className="sim-field">

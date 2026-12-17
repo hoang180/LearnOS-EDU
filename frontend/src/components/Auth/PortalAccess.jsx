@@ -35,18 +35,6 @@ export default function PortalAccess({ teacher = false, onSwitch, onSubmit }) {
     }
   }
 
-  function fillDemoAccount(roleType) {
-    setRegister(false);
-    setError('');
-    if (roleType === 'teacher') {
-      setEmailInput('teacher@learnos.edu.vn');
-      setPasswordInput('teacher123');
-    } else {
-      setEmailInput('student@learnos.edu.vn');
-      setPasswordInput('student123');
-    }
-  }
-
   return (
     <div className="access-page">
       <div className="access-cover">
@@ -161,19 +149,6 @@ export default function PortalAccess({ teacher = false, onSwitch, onSubmit }) {
               {busy ? <LoaderCircle className="spin-icon" size={18} /> : <ArrowRight size={18} />}
             </button>
           </form>
-
-          {!register && (
-            <div className="access-demo-box">
-              <span>Dùng thử nhanh:</span>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => fillDemoAccount(teacher ? 'teacher' : 'student')}
-              >
-                {teacher ? 'Điền tài khoản Giảng viên' : 'Điền tài khoản Học viên'}
-              </button>
-            </div>
-          )}
 
           {!teacher && (
             <p className="access-register">
