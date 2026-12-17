@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import select, text
+from sqlalchemy import inspect, select, text
 from app.core.config import settings
 from app.core.database import engine, Base, AsyncSessionLocal
 import app.models  # Đảm bảo tất cả ORM models được load
@@ -12,13 +12,23 @@ from app.models import User, Course
 from app.api.v1.api import api_router
 
 
-def _apply_sqlite_column_migrations(sync_conn) -> None:
-    """Safely add new nullable columns to existing SQLite databases."""
-    if sync_conn.dialect.name != "sqlite":
-        return
-    cols = {row[1] for row in sync_conn.execute(text("PRAGMA table_info(flashcards)")).fetchall()}
-    if "source_excerpt" not in cols:
-        sync_conn.execute(text("ALTER TABLE flashcards ADD COLUMN source_excerpt TEXT"))
+def _apply_safe_column_migrations(sync_conn) -> None:
+    """Safely add new nullable columns to existing SQLite or PostgreSQL databases."""
+    inspector = inspect(sync_conn)
+    tables = set(inspector.get_table_names())
+    binary_type = "BYTEA" if sync_conn.dialect.name == "postgresql" else "BLOB"
+
+    if "flashcards" in tables:
+        fc_cols = {c["name"] for c in inspector.get_columns("flashcards")}
+        if "source_excerpt" not in fc_cols:
+            sync_conn.execute(text("ALTER TABLE flashcards ADD COLUMN source_excerpt TEXT"))
+
+    if "documents" in tables:
+        doc_cols = {c["name"] for c in inspector.get_columns("documents")}
+        if "file_size" not in doc_cols:
+            sync_conn.execute(text("ALTER TABLE documents ADD COLUMN file_size INTEGER"))
+        if "file_data" not in doc_cols:
+            sync_conn.execute(text(f"ALTER TABLE documents ADD COLUMN file_data {binary_type}"))
 
 
 @asynccontextmanager
@@ -27,7 +37,7 @@ async def lifespan(app: FastAPI):
     # Tự động đồng bộ cấu trúc bảng khi khởi động
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        await conn.run_sync(_apply_sqlite_column_migrations)
+        await conn.run_sync(_apply_safe_column_migrations)
 
     # Khởi tạo sạch: chỉ tạo tài khoản Admin mặc định nếu CSDL hoàn toàn trống (không nạp dữ liệu giả)
     async with AsyncSessionLocal() as session:
@@ -78,7 +88,8 @@ async def health_check():
     return {
         "status": "healthy",
         "project": settings.PROJECT_NAME,
-        "version": "1.0.0"
+        "version": "1.0.0",
+        "database": "sqlite" if settings.DATABASE_URL.startswith("sqlite") else "postgresql",
     }
 
 

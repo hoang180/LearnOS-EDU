@@ -5,6 +5,7 @@ pydantic-settings>=2.5.0
 sqlalchemy>=2.0.35
 greenlet>=3.0.0
 aiosqlite>=0.20.0
+asyncpg>=0.30.0
 python-dotenv>=1.0.1
 networkx>=3.3
 pytest>=8.3.0

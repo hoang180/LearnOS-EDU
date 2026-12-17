@@ -17,8 +17,8 @@ class LearnerState(Base):
     stability: Mapped[float] = mapped_column(Float, default=1.0)          # Memory stability in days
     repetition_count: Mapped[int] = mapped_column(Integer, default=0)
     
-    last_studied_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    last_studied_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     __table_args__ = (
         UniqueConstraint("user_id", "concept_id", name="uq_user_concept_state"),

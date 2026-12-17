@@ -64,6 +64,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def resolve_sqlite_path(self):
+        self.DATABASE_URL = self.DATABASE_URL.strip()
         if self.DATABASE_URL.startswith("sqlite+aiosqlite:///.") or self.DATABASE_URL.startswith("sqlite+aiosqlite:///learnos.db"):
             self.DATABASE_URL = f"sqlite+aiosqlite:///{DEFAULT_DB_FILE}"
         elif self.DATABASE_URL.startswith("postgres://"):

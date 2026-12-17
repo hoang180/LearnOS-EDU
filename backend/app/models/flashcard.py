@@ -28,7 +28,7 @@ class Flashcard(Base):
     source_page: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     source_excerpt: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     progress_records: Mapped[list["FlashcardProgress"]] = relationship(
         "FlashcardProgress", back_populates="flashcard", cascade="all, delete-orphan"
@@ -50,7 +50,7 @@ class FlashcardProgress(Base):
     interval_days: Mapped[int] = mapped_column(Integer, default=0)
     repetitions: Mapped[int] = mapped_column(Integer, default=0)
     last_rating: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
-    last_reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    next_review_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    last_reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    next_review_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
     flashcard: Mapped["Flashcard"] = relationship("Flashcard", back_populates="progress_records")

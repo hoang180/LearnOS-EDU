@@ -7,7 +7,7 @@ from sqlalchemy import select, update, delete
 import networkx as nx
 from app.services.document_storage import pdf_path
 from app.services.tutor_sources import find_concept_passages
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from app.core.security import current_user, educator, course_educator, own_id, check_course
 
 from app.core.database import get_db
@@ -131,14 +131,18 @@ async def upload_document(
         raise HTTPException(422, "Không đọc được PDF. Hãy kiểm tra định dạng hoặc mật khẩu tệp.") from exc
     file_path = f"{uuid.uuid4()}.pdf"
     path = pdf_path(file_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(file_bytes)
-
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(file_bytes)
+    except OSError:
+        pass
 
     doc = Document(
         course_id=course_id,
         filename=file.filename,
         file_path=file_path,
+        file_size=len(file_bytes),
+        file_data=file_bytes,
         extracted_text=parsed_result["full_text"],
         status="completed"
     )
@@ -172,8 +176,8 @@ async def list_course_documents(
     results = []
     for d in docs:
         char_count = len(d.extracted_text) if d.extracted_text else 0
-        file_size = 0
-        if d.file_path and pdf_path(d.file_path).is_file():
+        file_size = d.file_size or 0
+        if not file_size and d.file_path and pdf_path(d.file_path).is_file():
             file_size = pdf_path(d.file_path).stat().st_size
         results.append({
             "id": d.id,
@@ -1584,9 +1588,12 @@ async def document_pdf(course_id: str, doc_id: str, actor: User = Depends(curren
     if not doc or doc.course_id != course_id:
         raise HTTPException(404, "Không tìm thấy tài liệu.")
     path = pdf_path(doc.file_path)
-    if not path.is_file():
-        raise HTTPException(404, "Tệp PDF gốc chưa có trên máy chủ.")
-    return FileResponse(path, media_type="application/pdf")
+    if path.is_file():
+        return FileResponse(path, media_type="application/pdf")
+    pdf_bytes = await db.scalar(select(Document.file_data).where(Document.id == doc_id))
+    if pdf_bytes:
+        return Response(content=bytes(pdf_bytes), media_type="application/pdf")
+    raise HTTPException(404, "Tệp PDF gốc chưa có trên máy chủ.")
 
 
 # =====================================================================

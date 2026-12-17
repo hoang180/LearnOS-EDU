@@ -18,7 +18,7 @@ class Recommendation(Base):
     estimated_duration_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=15)
     reason: Mapped[str] = mapped_column(Text, nullable=False)  # Explainable "Why?"
     is_completed: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     # Relationships
     user: Mapped["User"] = relationship("User", back_populates="recommendations")

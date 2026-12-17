@@ -19,7 +19,7 @@ class Evidence(Base):
     response_time_seconds: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     error_type: Mapped[Optional[str]] = mapped_column(String(50), default="NONE")  # 'NONE', 'PREREQUISITE_GAP', 'MISCONCEPTION', 'CARELESS'
     ai_feedback: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
 
     observation: Mapped[Optional["MasteryObservation"]] = relationship(cascade="all, delete-orphan", single_parent=True)
 
