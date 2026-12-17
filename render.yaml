@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: learnos-edu-agents
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: AUTO_SEED_DEMO
+        value: "true"
+      - key: CORS_ORIGINS
+        value: '["*"]'
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.6-flash

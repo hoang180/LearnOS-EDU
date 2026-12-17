@@ -1,0 +1,352 @@
+import pytest
+
+from app.engines.tutor_engine import PedagogicalTutorEngine, FeynmanTeachBackGrader
+
+
+def test_tutor_strategy_adaptation():
+    """Kiểm thử tính thích ứng sư phạm của Tutor dựa trên điểm Mastery."""
+    # Mastery thấp -> Cần trực giác & ẩn dụ
+    assert PedagogicalTutorEngine.determine_strategy(0.15) == "INTUITION_ANALOGY"
+    assert PedagogicalTutorEngine.determine_strategy(0.39) == "INTUITION_ANALOGY"
+
+    # Mastery trung bình -> Cần vấn đáp dẫn dắt Socrates
+    assert PedagogicalTutorEngine.determine_strategy(0.40) == "SOCRATIC_GUIDED"
+    assert PedagogicalTutorEngine.determine_strategy(0.70) == "SOCRATIC_GUIDED"
+
+    # Mastery cao -> Thử thách tư duy phản biện & ca biên
+    assert PedagogicalTutorEngine.determine_strategy(0.75) == "CRITICAL_CHALLENGE"
+    assert PedagogicalTutorEngine.determine_strategy(0.95) == "CRITICAL_CHALLENGE"
+
+
+@pytest.mark.asyncio
+async def test_feynman_teach_back_good_explanation_passes():
+    """
+    Kiểm thử bài giải thích tốt theo kỹ thuật Feynman:
+    Có ẩn dụ trực quan, giải thích đúng cơ chế và ứng dụng -> Phải đạt điểm cao (>= 70) và nhận Mastery Boost.
+    """
+    good_explanation = (
+        "Hãy tưởng tượng Gradient Descent giống như một người đang đứng trên đỉnh núi đầy sương mù "
+        "và muốn đi xuống thung lũng sâu nhất. Vì không nhìn thấy toàn cảnh, người đó dùng chân cảm nhận độ dốc "
+        "dưới chân và luôn bước theo hướng dốc nhất đi xuống. Trong toán học, độ dốc chính là vector đạo hàm (gradient). "
+        "Mỗi bước chân dài hay ngắn phụ thuộc vào hệ số học learning rate. Ta áp dụng phương pháp này để tối ưu "
+        "hàm mất mát trong hồi quy tuyến tính và mạng nơ-ron."
+    )
+
+    result = await FeynmanTeachBackGrader.grade_explanation(
+        concept_name="Giải thuật Gradient Descent",
+        concept_description="Thuật toán tối ưu hóa lặp tìm cực tiểu hàm mất mát.",
+        user_explanation=good_explanation,
+        current_mastery=0.45
+    )
+
+    assert result.overall_score >= 70.0
+    assert result.passed is True
+    assert result.rubric.intuition_and_analogy >= 20.0
+    assert result.delta_boost >= 0.10
+    assert result.new_mastery > result.previous_mastery
+    assert len(result.strengths) > 0
+
+
+@pytest.mark.asyncio
+async def test_feynman_teach_back_poor_explanation_fails():
+    """Kiểm thử bài giải thích hời hợt hoặc quá ngắn -> Không đạt (score < 70)."""
+    poor_explanation = "Tôi không biết gì về cái này cả, chắc là ăn cơm uống nước thôi."
+
+    result = await FeynmanTeachBackGrader.grade_explanation(
+        concept_name="Giải thuật Gradient Descent",
+        concept_description="Thuật toán tối ưu hóa lặp.",
+        user_explanation=poor_explanation,
+        current_mastery=0.45
+    )
+
+    assert result.overall_score < 70.0
+    assert result.passed is False
+    assert len(result.areas_for_improvement) > 0
+
+
+@pytest.mark.asyncio
+async def test_tutor_api_endpoints(clients):
+    """Kiểm thử End-to-End API Chat với Tutor và Nộp bài Feynman Teach-Back."""
+    ac = clients[1]
+    # 1. Lấy course và concept
+    courses_res = await ac.get("/api/v1/courses/")
+    assert courses_res.status_code == 200
+    course_id = courses_res.json()[0]["id"]
+
+    graph_res = await ac.get(f"/api/v1/courses/{course_id}/graph")
+    assert graph_res.status_code == 200
+    nodes = graph_res.json()["nodes"]
+    if nodes:
+        concept = nodes[0]
+    else:
+        from app.models.concept import Concept
+        from app.core.database import AsyncSessionLocal
+        async with AsyncSessionLocal() as session:
+            c = Concept(
+                id="test-tutor-concept",
+                course_id=course_id,
+                name="Hồi quy Tuyến tính",
+                slug="hoi-quy-tuyen-tinh",
+                description="Mô hình dự đoán đầu ra liên tục dựa trên các biến đầu vào."
+            )
+            session.add(c)
+            await session.commit()
+        concept = {"id": "test-tutor-concept", "name": "Hồi quy Tuyến tính"}
+    concept_id = concept["id"]
+
+    # 2. Chat với AI Tutor
+    chat_res = await ac.post("/api/v1/tutor/chat", json={
+        "concept_id": concept_id,
+        "user_message": "Giải thích cho tôi bản chất của khái niệm này được không?",
+        "chat_history": []
+    })
+    assert chat_res.status_code == 200
+    chat_data = chat_res.json()
+    assert len(chat_data["tutor_reply"]) > 20
+    assert chat_data["pedagogical_strategy"] in ["INTUITION_ANALOGY", "SOCRATIC_GUIDED", "CRITICAL_CHALLENGE"]
+    assert len(chat_data["suggested_followups"]) > 0
+    assert chat_data.get("new_mastery") is not None
+    assert chat_data["delta_boost"] == 0
+    assert chat_data["new_mastery"] == chat_data["current_mastery"]
+
+    # 3. Nộp bài Feynman Teach-Back qua API
+    teach_res = await ac.post("/api/v1/tutor/teach-back", json={
+        "concept_id": concept_id,
+        "explanation_text": (
+            f"Khái niệm {concept['name']} có thể hình dung giống như một bản đồ chỉ dẫn trong thực tế. "
+            "Nó giúp chúng ta áp dụng vào việc xây dựng mô hình dự đoán chính xác hơn khi có dữ liệu mới."
+        )
+    })
+    assert teach_res.status_code == 200
+    teach_data = teach_res.json()
+    assert teach_data["overall_score"] > 0
+    assert "rubric" in teach_data
+    assert teach_data["new_mastery"] >= teach_data["previous_mastery"]
+
+    # 4. Kiểm thử AI Micro-Lecture trích xuất từ tài liệu
+    lec_res = await ac.get(f"/api/v1/tutor/lecture/{concept_id}")
+    assert lec_res.status_code == 200
+    lec_data = lec_res.json()
+    assert len(lec_data["slides"]) >= 4
+    assert len(lec_data["voice_script"]) > 50
+    assert lec_data["quick_checkpoint"] is not None
+
+    # 5. Kiểm thử nộp bài Checkpoint sau bài giảng
+    cp_res = await ac.post("/api/v1/tutor/checkpoint-submit", json={
+        "concept_id": concept_id,
+        "selected_option_index": 0,
+        "attempt_id": lec_data["quick_checkpoint"]["attempt_id"]
+    })
+    assert cp_res.status_code == 200
+    cp_data = cp_res.json()
+    assert cp_data["success"] is True
+    assert cp_data["new_mastery"] > 0
+
+
+
+@pytest.mark.asyncio
+async def test_tutor_numeric_explanation_and_followup_without_gemini():
+    from app.schemas.tutor import ChatMessage
+
+    args = {
+        "concept_name": "Padding and Stride",
+        "concept_description": "Hai siêu tham số của phép tích chập CNN.",
+        "prerequisite_names": ["CNN"],
+        "current_mastery": 0.1,
+    }
+    first = "Tôi vẫn chưa hiểu padding và stride là gì, hãy giảng lại dễ hiểu"
+    introductory = await PedagogicalTutorEngine.generate_response(**args, user_message=first)
+    formal = await PedagogicalTutorEngine.generate_response(
+        **args, user_message="hãy toán học hơn đi",
+        chat_history=[
+            ChatMessage(role="user", content=first),
+            ChatMessage(role="assistant", content=introductory.tutor_reply),
+        ],
+    )
+    assert introductory.answer_source == formal.answer_source == "reference"
+    assert "ô đệm" in introductory.tutor_reply
+    assert r"\lfloor" in formal.tutor_reply
+    assert "$jS+K" in formal.tutor_reply
+    assert "| Kích thước |" in formal.tutor_reply
+    assert introductory.tutor_reply != formal.tutor_reply
+
+
+@pytest.mark.asyncio
+async def test_tutor_greeting_does_not_call_gemini(monkeypatch):
+    from app.core.config import settings
+
+    async def unexpected_call(*args):
+        pytest.fail("Greeting should not use the provider")
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(PedagogicalTutorEngine, "_generate_with_gemini", unexpected_call)
+    result = await PedagogicalTutorEngine.generate_response("CNN", "Phép tích chập", [], 0.2, "Xin chào!")
+    assert result.answer_source == "casual"
+    assert result.tutor_reply.startswith("Chào bạn!")
+    assert result.suggested_followups == result.citations == []
+
+
+@pytest.mark.asyncio
+async def test_tutor_retrieves_course_passages_and_validates_citations(clients, monkeypatch):
+    from app.core.config import settings
+    from app.core.database import AsyncSessionLocal
+    from app.engines.tutor_engine import GeminiTutorAnswer
+    from app.models import Course, Document
+
+    admin, student = clients
+    course = (await student.get("/api/v1/courses/")).json()[0]
+    concepts = (await student.get(f"/api/v1/courses/{course['id']}/graph")).json()["nodes"]
+    async with AsyncSessionLocal() as session:
+        other = Course(code="OTHER", title="Khóa khác", description="")
+        session.add(other)
+        await session.flush()
+        session.add_all([
+            Document(course_id=course["id"], filename="cnn.pdf", file_path="cnn.pdf", status="completed",
+                     extracted_text="--- Trang 7 ---\nPadding stride kernel: tăng stride làm đầu ra nhỏ hơn."),
+            Document(course_id=other.id, filename="other.pdf", file_path="other.pdf", status="completed",
+                     extracted_text="--- Trang 99 ---\nPadding stride kernel: ví dụ thuộc khóa khác."),
+        ])
+        await session.commit()
+
+    async def fake_provider(topic, definition, prerequisites, strategy, question, history, passages):
+        assert question == "Hãy toán học hơn đi"
+        assert len(history) == 1
+        assert passages[0].filename == "cnn.pdf"
+        assert all(p.filename != "other.pdf" for p in passages)
+        return GeminiTutorAnswer(reply="Stride thay đổi bước lấy mẫu [1].", followups=[], source_ids=[1, 1, 99])
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(PedagogicalTutorEngine, "_generate_with_gemini", staticmethod(fake_provider))
+    response = await student.post("/api/v1/tutor/chat", json={
+        "concept_id": concepts[0]["id"],
+        "user_message": "Hãy toán học hơn đi",
+        "chat_history": [
+            {"role": "user", "content": "Padding stride kernel là gì?"},
+            {"role": "user", "content": "Hãy toán học hơn đi"},
+        ],
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert data["answer_source"] == "gemini"
+    assert [(c["number"], c["filename"], c["page"]) for c in data["citations"]] == [(1, "cnn.pdf", 7)]
+
+
+@pytest.mark.asyncio
+async def test_slow_lecture_generation_keeps_api_responsive(clients, monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+
+    from google import genai
+
+    from app.core.config import settings
+
+    _, student = clients
+    course = (await student.get("/api/v1/courses/")).json()[0]
+    concept = (await student.get(f"/api/v1/courses/{course['id']}/graph")).json()["nodes"][0]
+    generation_started = asyncio.Event()
+    release_generation = asyncio.Event()
+
+    class SlowClient:
+        def __init__(self, **kwargs):
+            self.aio = self
+            self.models = SimpleNamespace(generate_content=self.generate_content)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def generate_content(self, **kwargs):
+            generation_started.set()
+            await release_generation.wait()
+            return SimpleNamespace(text='{"title":"Bài giảng thử","voice_script":"Nội dung thử."}')
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(genai, "Client", SlowClient)
+    lecture = asyncio.create_task(student.get(f"/api/v1/tutor/lecture/{concept['id']}"))
+    try:
+        await asyncio.wait_for(generation_started.wait(), 2)
+        health = await asyncio.wait_for(student.get("/health"), 1)
+        assert health.status_code == 200
+        assert not lecture.done()
+    finally:
+        release_generation.set()
+        result = await asyncio.wait_for(lecture, 2)
+    assert result.json()["title"] == "Bài giảng thử"
+
+
+@pytest.mark.asyncio
+async def test_tutor_chat_stream_sse(clients, monkeypatch):
+    """Kiểm thử endpoint SSE streaming /tutor/chat/stream với mock Gemini stream."""
+    import json
+    from types import SimpleNamespace
+    from google import genai
+    from app.core.config import settings
+    from app.core.database import AsyncSessionLocal
+    from app.models import Document
+
+    _, student = clients
+    course = (await student.get("/api/v1/courses/")).json()[0]
+    concept = (await student.get(f"/api/v1/courses/{course['id']}/graph")).json()["nodes"][0]
+
+    async with AsyncSessionLocal() as session:
+        session.add(Document(
+            course_id=course["id"],
+            filename="stream_notes.pdf",
+            file_path="stream_notes.pdf",
+            status="completed",
+            extracted_text=f"--- Trang 5 ---\n{concept['name']} padding stride kernel minh họa phép biến đổi ma trận.",
+        ))
+        await session.commit()
+
+    async def fake_async_chunks():
+        for part in [
+            "Đây là phần giải thích ",
+            "bám sát tài liệu [1].\n",
+            '<<<FOLLOWUPS>>>["Cho ví dụ minh họa?"]<<<END>>>'
+        ]:
+            yield SimpleNamespace(text=part)
+
+    class StreamClient:
+        def __init__(self, **kwargs):
+            self.aio = self
+            self.models = SimpleNamespace(generate_content_stream=self.generate_content_stream)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def generate_content_stream(self, **kwargs):
+            return fake_async_chunks()
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(genai, "Client", StreamClient)
+
+    res = await student.post("/api/v1/tutor/chat/stream", json={
+        "concept_id": concept["id"],
+        "user_message": f"Giải thích {concept['name']} theo padding stride kernel",
+        "chat_history": []
+    })
+    assert res.status_code == 200
+    events = []
+    for line in res.text.splitlines():
+        if line.startswith("data:"):
+            events.append(json.loads(line[5:].strip()))
+
+    types_seen = [e["type"] for e in events]
+    assert "status" in types_seen
+    assert "delta" in types_seen
+    assert types_seen[-1] == "done"
+
+    streamed_text = "".join(e["text"] for e in events if e["type"] == "delta")
+    assert "Đây là phần giải thích bám sát tài liệu [1]." in streamed_text
+    assert "<<<FOLLOWUPS>>>" not in streamed_text
+
+    done_evt = events[-1]
+    assert done_evt["answer_source"] == "gemini"
+    assert done_evt["suggested_followups"] == ["Cho ví dụ minh họa?"]
+    assert [(c["number"], c["filename"], c["page"]) for c in done_evt["citations"]] == [(1, "stream_notes.pdf", 5)]
+
