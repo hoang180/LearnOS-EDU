@@ -7,9 +7,12 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import inspect, select, text
 from app.core.config import settings
 from app.core.database import engine, Base, AsyncSessionLocal
+from app.core.runtime_logs import install_runtime_log_handler
 import app.models  # Đảm bảo tất cả ORM models được load
 from app.models import User, Course
 from app.api.v1.api import api_router
+
+install_runtime_log_handler()
 
 
 def _apply_safe_column_migrations(sync_conn) -> None:
@@ -33,6 +36,7 @@ def _apply_safe_column_migrations(sync_conn) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    install_runtime_log_handler()
     Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
     # Tự động đồng bộ cấu trúc bảng khi khởi động
     async with engine.begin() as conn:

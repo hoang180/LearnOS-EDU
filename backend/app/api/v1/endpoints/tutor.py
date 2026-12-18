@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import datetime, timezone
 from typing import Optional
@@ -289,7 +290,7 @@ async def get_concept_lecture(
     await check_course(db, actor, concept.course_id)
     docs_res = await db.execute(select(Document).where(Document.course_id == concept.course_id))
     docs = docs_res.scalars().all()
-    source = find_lecture_source(concept.name, docs)
+    source = await asyncio.to_thread(find_lecture_source, concept.name, docs)
     passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=3)
     if not source and passages:
         p0 = passages[0]

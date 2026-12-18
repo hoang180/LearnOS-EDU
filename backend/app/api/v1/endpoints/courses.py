@@ -1,3 +1,5 @@
+import asyncio
+import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Literal
@@ -111,6 +113,15 @@ async def delete_course(
     return {"message": "Đã xóa khóa học thành công.", "deleted_id": course_id}
 
 
+logger = logging.getLogger(__name__)
+MAX_PDF_UPLOAD_BYTES = 20 * 1024 * 1024
+
+
+def _write_pdf_bytes_sync(path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
 @router.post("/{course_id}/upload-document", dependencies=[Depends(course_educator)], response_model=dict)
 async def upload_document(
     course_id: str,
@@ -125,41 +136,66 @@ async def upload_document(
         raise HTTPException(status_code=404, detail="Khóa học không tồn tại.")
 
     file_bytes = await file.read()
+    if not file_bytes:
+        raise HTTPException(422, "Tệp tải lên đang bị rỗng.")
+    if len(file_bytes) > MAX_PDF_UPLOAD_BYTES:
+        raise HTTPException(
+            413,
+            f"Tệp PDF quá lớn ({len(file_bytes) // (1024 * 1024)} MB). Vui lòng tải tệp dưới 20 MB hoặc tách theo chương.",
+        )
+
+    safe_filename = (file.filename or "tai_lieu.pdf").replace("\x00", "").strip()[:255] or "tai_lieu.pdf"
     try:
-        parsed_result = PDFParserService.extract_text_from_bytes(file_bytes)
+        # Bắt buộc đẩy pypdf sang thread riêng để không làm nghẽn event loop & /health trên Render
+        parsed_result = await asyncio.to_thread(PDFParserService.extract_text_from_bytes, file_bytes)
     except Exception as exc:
+        logger.warning("PDF parse failed for %s: %s", safe_filename, exc)
         raise HTTPException(422, "Không đọc được PDF. Hãy kiểm tra định dạng hoặc mật khẩu tệp.") from exc
+
     file_path = f"{uuid.uuid4()}.pdf"
     path = pdf_path(file_path)
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(file_bytes)
-    except OSError:
-        pass
+        await asyncio.to_thread(_write_pdf_bytes_sync, path, file_bytes)
+    except OSError as exc:
+        logger.warning("Could not cache uploaded PDF to disk (%s): %s", path, exc)
 
+    safe_full_text = (parsed_result.get("full_text") or "").replace("\x00", "")
     doc = Document(
         course_id=course_id,
-        filename=file.filename,
+        filename=safe_filename,
         file_path=file_path,
         file_size=len(file_bytes),
         file_data=file_bytes,
-        extracted_text=parsed_result["full_text"],
+        extracted_text=safe_full_text,
         status="completed"
     )
     db.add(doc)
     try:
         await db.commit()
-    except Exception:
+    except Exception as exc:
+        await db.rollback()
         path.unlink(missing_ok=True)
-        raise
+        logger.exception("Failed saving uploaded PDF %s to DB: %s", safe_filename, exc)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Lỗi lưu tài liệu vào cơ sở dữ liệu ({type(exc).__name__}).",
+        ) from exc
     await db.refresh(doc)
+    logger.info(
+        "Uploaded PDF '%s' (%d bytes, %d pages, %d chars) to course %s",
+        safe_filename,
+        len(file_bytes),
+        parsed_result["total_pages"],
+        len(safe_full_text),
+        course_id,
+    )
 
     return {
         "document_id": doc.id,
         "filename": doc.filename,
         "total_pages": parsed_result["total_pages"],
         "status": doc.status,
-        "extracted_length": len(parsed_result["full_text"])
+        "extracted_length": len(safe_full_text)
     }
 
 

@@ -1,6 +1,17 @@
 import io
+import logging
 from typing import List, Dict, Any
 from pypdf import PdfReader
+
+logger = logging.getLogger(__name__)
+
+
+def sanitize_pdf_text(text: str) -> str:
+    """Loại bỏ ký tự NUL (\\x00) và surrogate lỗi mã hóa để tương thích tuyệt đối với PostgreSQL UTF-8."""
+    if not text:
+        return ""
+    cleaned = text.replace("\x00", "")
+    return cleaned.encode("utf-8", "ignore").decode("utf-8")
 
 
 class PDFParserService:
@@ -11,16 +22,28 @@ class PDFParserService:
         """
         Đọc file PDF từ byte buffer, trích xuất text theo từng trang và gộp lại.
         """
-        reader = PdfReader(io.BytesIO(file_bytes))
+        reader = PdfReader(io.BytesIO(file_bytes), strict=False)
+        if reader.is_encrypted:
+            try:
+                decrypted = reader.decrypt("")
+            except Exception as exc:
+                raise ValueError("Tệp PDF đang được bảo vệ bằng mật khẩu.") from exc
+            if not decrypted:
+                raise ValueError("Tệp PDF đang được bảo vệ bằng mật khẩu.")
+
         total_pages = len(reader.pages)
         pages_content: List[Dict[str, Any]] = []
         full_text_chunks: List[str] = []
 
         for idx, page in enumerate(reader.pages):
-            text = page.extract_text() or ""
-            # Chuẩn hóa khoảng trắng và dòng trống thừa
+            try:
+                raw_text = page.extract_text() or ""
+            except Exception as exc:
+                logger.warning("Không đọc được văn bản trang %d của PDF (%s)", idx + 1, type(exc).__name__)
+                raw_text = ""
+            safe_text = sanitize_pdf_text(raw_text)
             cleaned_text = "\n".join(
-                line.strip() for line in text.splitlines() if line.strip()
+                line.strip() for line in safe_text.splitlines() if line.strip()
             )
             pages_content.append({
                 "page_number": idx + 1,
@@ -32,7 +55,7 @@ class PDFParserService:
         return {
             "total_pages": total_pages,
             "pages": pages_content,
-            "full_text": "\n\n".join(full_text_chunks)
+            "full_text": sanitize_pdf_text("\n\n".join(full_text_chunks)),
         }
 
     @staticmethod

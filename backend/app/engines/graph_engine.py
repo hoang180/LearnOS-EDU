@@ -1,3 +1,4 @@
+import asyncio
 import os
 import json
 import re
@@ -61,12 +62,14 @@ class KnowledgeGraphEngine:
                 raw_result = await cls._extract_with_gemini(text_content, course_title)
             except Exception as e:
                 print(f"[Warning] Gemini API failed: {e}. Fallback to dynamic document structure extractor.")
-                raw_result = cls._extract_with_heuristic(text_content, course_title)
+                raw_result = await asyncio.to_thread(cls._extract_with_heuristic, text_content, course_title)
         else:
-            raw_result = cls._extract_with_heuristic(text_content, course_title)
+            raw_result = await asyncio.to_thread(cls._extract_with_heuristic, text_content, course_title)
 
         # Chuẩn hóa đồ thị bằng NetworkX (loại bỏ cycle, kiểm tra DAG, tính topological order)
-        valid_concepts, valid_edges, topo_order = GraphValidatorEngine.validate_and_sanitize_graph(raw_result)
+        valid_concepts, valid_edges, topo_order = await asyncio.to_thread(
+            GraphValidatorEngine.validate_and_sanitize_graph, raw_result
+        )
         return valid_concepts, valid_edges, topo_order
 
     @classmethod

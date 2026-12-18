@@ -123,3 +123,83 @@ async def test_document_pdf_falls_back_to_database_blob_when_disk_wiped(clients)
     assert fetched.status_code == 200
     assert fetched.headers["content-type"].startswith("application/pdf")
     assert fetched.content == pdf_bytes
+
+
+@pytest.mark.asyncio
+async def test_pdf_upload_offloads_parser_strips_nul_bytes_and_keeps_health_responsive(clients, monkeypatch):
+    import asyncio
+    import threading
+    from io import BytesIO
+    from pypdf import PdfWriter
+    from app.services.pdf_parser import PDFParserService, sanitize_pdf_text
+
+    admin, _ = clients
+    course_id = (await admin.get("/api/v1/courses/")).json()[0]["id"]
+
+    # Đảm bảo sanitize loại bỏ NUL (\x00) và surrogate lỗi mã hóa PostgreSQL UTF-8
+    assert sanitize_pdf_text("Cấu\x00 trúc \ud800dữ liệu") == "Cấu trúc dữ liệu"
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    buf = BytesIO()
+    writer.write(buf)
+    pdf_bytes = buf.getvalue()
+
+    started = threading.Event()
+    release = threading.Event()
+
+    def slow_blocking_parse(_raw: bytes):
+        started.set()
+        release.wait(timeout=3)
+        return {
+            "total_pages": 3,
+            "pages": [{"page_number": 1, "text": "Cây nhị phân"}],
+            "full_text": "--- Trang 1 ---\nCây\x00 nhị phân",
+        }
+
+    monkeypatch.setattr(PDFParserService, "extract_text_from_bytes", staticmethod(slow_blocking_parse))
+
+    upload_task = asyncio.create_task(
+        admin.post(
+            f"/api/v1/courses/{course_id}/upload-document",
+            files={"file": ("ctdl.pdf", pdf_bytes, "application/pdf")},
+        )
+    )
+    try:
+        for _ in range(100):
+            if started.is_set():
+                break
+            await asyncio.sleep(0.01)
+        assert started.is_set()
+        # /health phải phản hồi tức thì ngay khi parser đang bận ở thread riêng
+        health = await asyncio.wait_for(admin.get("/health"), 1)
+        assert health.status_code == 200
+        assert not upload_task.done()
+    finally:
+        release.set()
+        res = await asyncio.wait_for(upload_task, 2)
+
+    assert res.status_code == 200, res.text
+    docs = (await admin.get(f"/api/v1/courses/{course_id}/documents")).json()
+    uploaded = next(d for d in docs if d["id"] == res.json()["document_id"])
+    assert "\x00" not in uploaded["preview"]
+
+
+@pytest.mark.asyncio
+async def test_admin_runtime_logs_permissions_and_secret_masking(clients):
+    import logging
+    from app.core.runtime_logs import install_runtime_log_handler
+
+    install_runtime_log_handler()
+    admin, student = clients
+
+    forbidden = await student.get("/api/v1/admin/logs")
+    assert forbidden.status_code == 403
+
+    app_logger = logging.getLogger("app.test_logs")
+    app_logger.warning("Upload check failed with key AIzaSyDummySecret1234567890")
+
+    res = await admin.get("/api/v1/admin/logs?limit=20")
+    assert res.status_code == 200
+    logs = res.json()["logs"]
+    assert any("[MASKED_GEMINI_KEY]" in entry["message"] and "AIzaSyDummy" not in entry["message"] for entry in logs)

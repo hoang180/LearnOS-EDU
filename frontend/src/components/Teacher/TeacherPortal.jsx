@@ -129,6 +129,9 @@ export default function TeacherPortal({
   const [isTestingAI, setIsTestingAI] = useState(false);
   const [aiTestMsg, setAiTestMsg] = useState({ type: '', text: '' });
   const [isResettingData, setIsResettingData] = useState(false);
+  const [serverLogs, setServerLogs] = useState([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
+  const [logsError, setLogsError] = useState('');
 
   // Add Course state
   const [showAddCourseModal, setShowAddCourseModal] = useState(false);
@@ -147,9 +150,28 @@ export default function TeacherPortal({
     }
   };
 
+  const loadServerLogs = async () => {
+    setLoadingLogs(true);
+    setLogsError('');
+    try {
+      const data = await apiClient.getAdminLogs(80);
+      setServerLogs(data.logs || []);
+    } catch (err) {
+      setLogsError(err.message || 'Không thể tải nhật ký máy chủ.');
+    } finally {
+      setLoadingLogs(false);
+    }
+  };
+
   useEffect(() => {
     if (currentUser?.role === 'admin') loadAIConfig();
   }, [currentUser?.role]);
+
+  useEffect(() => {
+    if (currentUser?.role === 'admin' && activeTab === 'settings') {
+      loadServerLogs();
+    }
+  }, [currentUser?.role, activeTab]);
 
   useEffect(() => {
     if (selectedCourseId) {
@@ -2106,6 +2128,73 @@ export default function TeacherPortal({
                   </>
                 )}
               </button>
+            </div>
+          </div>
+
+          {/* Card 3: Server Runtime Logs Viewer */}
+          <div className="settings-card glass-panel">
+            <div className="settings-header">
+              <div className="settings-icon-badge">
+                <FileText size={24} />
+              </div>
+              <h2 className="settings-title">Nhật ký máy chủ gần nhất (Server Logs)</h2>
+              <p className="settings-desc">
+                Hiển thị cảnh báo, lỗi tải PDF hoặc lỗi cơ sở dữ liệu ngay tại trình duyệt (tối đa 80 dòng mới nhất, tự ẩn khóa bí mật).
+              </p>
+            </div>
+
+            <div className="settings-btn-row" style={{ marginBottom: '0.75rem' }}>
+              <button
+                type="button"
+                onClick={loadServerLogs}
+                disabled={loadingLogs}
+                className="btn-portal btn-secondary btn-sm"
+              >
+                <RefreshCw size={14} className={loadingLogs ? 'spin-icon' : ''} />
+                <span>{loadingLogs ? 'Đang tải nhật ký...' : 'Làm mới nhật ký'}</span>
+              </button>
+            </div>
+
+            {logsError && (
+              <div className="banner-error mb-3">
+                <AlertTriangle size={16} />
+                <span>{logsError}</span>
+              </div>
+            )}
+
+            <div
+              style={{
+                maxHeight: '260px',
+                overflowY: 'auto',
+                background: 'rgba(15, 23, 42, 0.04)',
+                border: '1px solid var(--border)',
+                borderRadius: '10px',
+                padding: '0.75rem',
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                fontSize: '0.78rem',
+                lineHeight: 1.5,
+              }}
+            >
+              {serverLogs.length === 0 ? (
+                <div style={{ color: 'var(--muted)' }}>
+                  Chưa có bản ghi lỗi hoặc cảnh báo nào trong phiên máy chủ hiện tại.
+                </div>
+              ) : (
+                serverLogs.map((log, idx) => (
+                  <div
+                    key={`${log.time}-${idx}`}
+                    style={{
+                      padding: '0.35rem 0',
+                      borderBottom: idx < serverLogs.length - 1 ? '1px dashed var(--border)' : 'none',
+                      color: log.level === 'ERROR' || log.level === 'CRITICAL' ? 'var(--gap)' : 'inherit',
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                    }}
+                  >
+                    <strong>[{log.time}] [{log.level}]</strong> {log.logger}: {log.message}
+                  </div>
+                ))
+              )}
             </div>
           </div>
 

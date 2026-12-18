@@ -202,6 +202,17 @@ export const apiClient = {
     return res.json();
   },
 
+  async getAdminLogs(limit = 80, level = '') {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (level) params.set('level', level);
+    const res = await apiFetch(`${API_BASE_URL}/admin/logs?${params.toString()}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Không thể tải nhật ký hệ thống');
+    }
+    return res.json();
+  },
+
   async createCourse(data) {
     const formData = new FormData();
     formData.append('title', data.title);
@@ -280,7 +291,10 @@ export const apiClient = {
       method: 'POST',
       body: formData
     });
-    if (!res.ok) throw new Error('Lỗi khi tải tài liệu lên');
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `Lỗi khi tải tài liệu lên (mã ${res.status})`);
+    }
     return res.json();
   },
 

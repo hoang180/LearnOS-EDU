@@ -395,3 +395,15 @@ async def reset_system_data(db: AsyncSession = Depends(get_db)):
         "success": True,
         "message": "Đã dọn dẹp sạch toàn bộ dữ liệu mẫu! Hệ thống sẵn sàng cho dữ liệu thực tế."
     }
+
+
+@router.get("/logs", dependencies=[Depends(administrator)], response_model=dict)
+async def get_system_runtime_logs(limit: int = 80, level: Optional[str] = None):
+    """Xem nhật ký sự kiện và lỗi gần nhất của máy chủ trực tiếp trong giao diện quản trị."""
+    from app.core.runtime_logs import get_runtime_logs
+
+    entries = get_runtime_logs(limit=limit, min_level=level)
+    return {
+        "count": len(entries),
+        "logs": entries,
+    }
