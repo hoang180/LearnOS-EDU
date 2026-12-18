@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update, delete
 import networkx as nx
 from app.services.document_storage import pdf_path
-from app.services.tutor_sources import find_concept_passages
+from app.services.tutor_sources import find_concept_passages_async
 from fastapi.responses import FileResponse, Response
 from app.core.security import current_user, educator, course_educator, own_id, check_course
 
@@ -1113,7 +1113,7 @@ async def generate_ai_questions_for_concept(
         select(Document).where(Document.course_id == course_id, Document.status == "completed")
     )
     docs = doc_res.scalars().all()
-    passages = find_concept_passages(concept.name, concept.description or "", docs, limit=3)
+    passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=3)
     combined_docs = "\n\n".join([p.excerpt for p in passages]) if passages else "\n\n".join(
         [d.extracted_text for d in docs if d.extracted_text]
     )
@@ -1250,7 +1250,7 @@ async def list_course_flashcards(
         )).all()
         created_cards = []
         for c in concepts:
-            passages = find_concept_passages(c.name, c.description or "", docs, limit=3)
+            passages = await find_concept_passages_async(c.name, c.description or "", docs, limit=3)
             starter = FlashcardGeneratorEngine._generate_with_heuristic(
                 concept_name=c.name,
                 concept_description=c.description or "",
@@ -1293,7 +1293,7 @@ async def list_course_flashcards(
                     continue
                 if fc.concept_id not in passages_by_concept:
                     c_obj = concept_map[fc.concept_id]
-                    passages_by_concept[fc.concept_id] = find_concept_passages(
+                    passages_by_concept[fc.concept_id] = await find_concept_passages_async(
                         c_obj.name, c_obj.description or "", docs, limit=2
                     )
                 passages = passages_by_concept[fc.concept_id]
@@ -1534,7 +1534,7 @@ async def generate_ai_flashcards(
 
     created_records = []
     for c in concepts:
-        passages = find_concept_passages(c.name, c.description or "", docs, limit=3)
+        passages = await find_concept_passages_async(c.name, c.description or "", docs, limit=3)
         combined_docs = "\n\n".join([p.excerpt for p in passages]) if passages else ""
         cards = await FlashcardGeneratorEngine.generate_flashcards(
             concept_name=c.name,
@@ -1639,7 +1639,7 @@ async def simulate_classroom_for_concept(
     docs = list((await db.scalars(
         select(Document).where(Document.course_id == course_id, Document.status == "completed")
     )).all())
-    passages = find_concept_passages(concept.name, concept.description or "", docs, limit=3)
+    passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=3)
 
     # Thống kê thực tế của lớp cho concept này
     enrolled_student_ids = list((await db.scalars(
@@ -1736,7 +1736,7 @@ async def generate_two_agent_formative_feedback(
     docs = list((await db.scalars(
         select(Document).where(Document.course_id == course_id, Document.status == "completed")
     )).all())
-    passages = find_concept_passages(concept.name, concept.description or "", docs, limit=3)
+    passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=3)
 
     return await TwoAgentFeedbackEngine.generate_assignment_feedback(
         course_id=course.id,

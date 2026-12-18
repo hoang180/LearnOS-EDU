@@ -22,7 +22,7 @@ from app.schemas.pedagogical_agents import (
 )
 from app.engines.tutor_engine import PedagogicalTutorEngine, FeynmanTeachBackGrader, ConceptLectureEngine
 from app.engines.pedagogical_agents_engine import MultiAgentDialogueKTEngine
-from app.services.tutor_sources import find_concept_passages
+from app.services.tutor_sources import find_concept_passages_async
 from app.engines.decay_engine import KnowledgeDecayEngine
 from pydantic import BaseModel
 
@@ -211,7 +211,7 @@ async def submit_feynman_teach_back(
         select(Document).where(Document.course_id == concept.course_id, Document.status == "completed")
     )
     docs = docs_res.scalars().all()
-    passages = find_concept_passages(concept.name, concept.description or "", docs, limit=3)
+    passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=3)
 
     # 5. Kích hoạt FeynmanTeachBackGrader (Generator + Critic Audit)
     grading = await FeynmanTeachBackGrader.grade_explanation(
@@ -290,8 +290,7 @@ async def get_concept_lecture(
     docs_res = await db.execute(select(Document).where(Document.course_id == concept.course_id))
     docs = docs_res.scalars().all()
     source = find_lecture_source(concept.name, docs)
-    from app.services.tutor_sources import find_concept_passages
-    passages = find_concept_passages(concept.name, concept.description or "", docs, limit=3)
+    passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=3)
     if not source and passages:
         p0 = passages[0]
         source = {"document_id": p0.document_id, "filename": p0.filename, "page": p0.page, "excerpt": p0.excerpt}
@@ -447,7 +446,7 @@ async def get_multi_agent_dialogue_probe(
     docs = list((await db.scalars(
         select(Document).where(Document.course_id == concept.course_id, Document.status == "completed")
     )).all())
-    passages = find_concept_passages(concept.name, concept.description or "", docs, limit=3)
+    passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=3)
 
     return await MultiAgentDialogueKTEngine.generate_probe(
         concept_id=concept.id,
@@ -496,7 +495,7 @@ async def submit_multi_agent_dialogue_kt(
     docs = list((await db.scalars(
         select(Document).where(Document.course_id == concept.course_id, Document.status == "completed")
     )).all())
-    passages = find_concept_passages(concept.name, concept.description or "", docs, limit=3)
+    passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=3)
 
     kt_result = await MultiAgentDialogueKTEngine.evaluate_dialogue_turn(
         concept_id=concept.id,

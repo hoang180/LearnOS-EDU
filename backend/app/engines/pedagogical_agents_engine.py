@@ -201,7 +201,7 @@ TRÍCH ĐOẠN GIÁO TRÌNH GỐC:
 BẢN NHÁP BÀI GIẢNG / HOẠT ĐỘNG CỦA GIẢNG VIÊN:
 \"\"\"{lesson_draft[:4500]}\"\"\"
 
-YÊU CẦU MÔ PHỎNG CHÍNH XÁC, THỰC TẾ (KHÔNG KHEN XÃ GIAO):
+YÊU CẦU MÔ PHỎNG CHÍNH XÁC, THỰC TẾ (KHÔNG KHEN XÃ GIAO; trình bày hoàn toàn bằng tiếng Việt ngay cả khi giáo trình bằng tiếng Anh, giữ thuật ngữ gốc trong ngoặc nếu cần):
 1. Tạo đúng 3 persona học sinh phản ứng trực tiếp với bản nháp trên:
    - persona_id="prereq_gap" (predicted_error_type="PREREQUISITE_GAP"): Học viên đang hổng kiến thức tiên quyết ({prereq_str}). Chỉ rõ đoạn nào trong bản nháp khiến họ bị đứt mạch hiểu.
    - persona_id="surface_memorizer" (predicted_error_type="MISCONCEPTION"): Học viên học vẹt công thức/thuật ngữ, dễ hiểu lầm điều kiện áp dụng của "{concept_name}".
@@ -571,7 +571,7 @@ class TwoAgentFeedbackEngine:
         # AGENT 1: Initial Rubric Evaluator & Feedback Generator
         agent1_prompt = f"""
 Bạn là Tác tử 1 — Evaluator & Feedback Generator (arXiv:2503.11733 §3.1.2).
-Hãy chấm nháp bài làm tự luận/giải thích của sinh viên môn "{course_title}" về khái niệm "{concept_name}".
+Hãy chấm nháp bài làm tự luận/giải thích của sinh viên môn "{course_title}" về khái niệm "{concept_name}" (viết nhận xét bằng tiếng Việt tự nhiên ngay cả khi tài liệu nguồn viết bằng tiếng Anh).
 
 ĐỀ BÀI: {assignment_prompt}
 TIÊU CHÍ BỔ SUNG: {rubric_focus or 'Độ chính xác bản chất, lập luận cơ chế, ví dụ vận dụng và điều kiện biên.'}

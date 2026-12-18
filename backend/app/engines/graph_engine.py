@@ -86,6 +86,7 @@ Yêu cầu chi tiết:
    - Trích xuất các khái niệm học thuật trọng tâm (5-15 khái niệm) PHÙ HỢP CHÍNH XÁC VỚI NỘI DUNG TÀI LIỆU VÀ MÔN HỌC '{course_title}'.
    - TUYỆT ĐỐI KHÔNG sinh khái niệm của môn học khác hoặc Machine Learning nếu tài liệu không đề cập.
    - Mỗi khái niệm cần có tên (name), định danh chuẩn hóa viết thường không dấu (slug, ví dụ: linear-regression hoặc van-de-dan-toc), định nghĩa bản chất (description) và độ quan trọng (importance_weight từ 0.5 đến 2.0).
+   - Nếu tài liệu nguồn viết bằng tiếng Anh: trình bày `description` bằng tiếng Việt tự nhiên và ghi kèm thuật ngữ gốc trong ngoặc ở `name` (ví dụ: `Quá khớp (Overfitting)` hoặc giữ thuật ngữ chuẩn như `Gradient Descent`) để giữ liên kết tra cứu chính xác với tài liệu gốc.
 
 2. Danh sách Quan hệ Tiên quyết (Prerequisites):
    - Xác định rõ mối quan hệ: Khái niệm A (source_slug) là điều kiện TIÊN QUYẾT BẮT BUỘC để hiểu được Khái niệm B (target_slug).
@@ -158,7 +159,7 @@ Nội dung tài liệu cần phân tích:
 
         # 2. Phân tích tiêu đề theo cấu trúc đề mục (Chương, Phần, La Mã I/II/III, Đánh số 1./2.)
         heading_patterns = [
-            r'^(?:Chương|Phần|Bài|Chủ đề)\s+[0-9IVXLCDM]+[\.\:\-\s]+(.+)',
+            r'^(?:Chương|Phần|Bài|Chủ đề|Chapter|Section|Unit|Module|Part|Topic|Lecture)\s+[0-9IVXLCDM]+[\.\:\-\s]+(.+)',
             r'^[I|V|X]+\.\s+(.+)',
             r'^[0-9]+\.\s+([A-ZÀ-Ỹ].+)',
             r'^[•\-\*✓]\s*(?:[0-9]+\.?\s*)?([A-ZÀ-Ỹ].+)',

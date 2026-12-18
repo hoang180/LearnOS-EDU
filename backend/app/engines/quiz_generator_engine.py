@@ -76,12 +76,13 @@ Tài liệu tham khảo trích xuất từ giáo trình:
 {context_snippet}
 
 YÊU CẦU BẮT BUỘC:
-1. Mỗi câu hỏi gồm 4 phương án lựa chọn (A, B, C, D).
-2. Các phương án sai (distractors) phải mô phỏng chính xác các ngộ nhận phổ biến của sinh viên (common misconceptions), không tạo các đáp án ngớ ngẩn hoặc quá hiển nhiên.
-3. Đáp án đúng phải là một trong 4 phương án đó.
-4. Lời giải thích (explanation) phải nêu rõ lý do tại sao phương án đó đúng và giải thích ngộ nhận ở các phương án còn lại.
-5. Độ khó (difficulty) từ 0.3 (cơ bản/nhận biết) đến 0.85 (tổng hợp/vận dụng).
-6. Trả về đúng định dạng JSON list các object theo cấu trúc sau (không kèm markdown code block hoặc text rác):
+1. Viết toàn bộ câu hỏi, 4 phương án và lời giải thích bằng tiếng Việt tự nhiên (có thể giữ thuật ngữ chuyên ngành gốc trong ngoặc nếu tài liệu nguồn viết bằng tiếng Anh).
+2. Mỗi câu hỏi gồm 4 phương án lựa chọn (A, B, C, D).
+3. Các phương án sai (distractors) phải mô phỏng chính xác các ngộ nhận phổ biến của sinh viên (common misconceptions), không tạo các đáp án ngớ ngẩn hoặc quá hiển nhiên.
+4. Đáp án đúng phải là một trong 4 phương án đó.
+5. Lời giải thích (explanation) phải nêu rõ lý do tại sao phương án đó đúng và giải thích ngộ nhận ở các phương án còn lại.
+6. Độ khó (difficulty) từ 0.3 (cơ bản/nhận biết) đến 0.85 (tổng hợp/vận dụng).
+7. Trả về đúng định dạng JSON list các object theo cấu trúc sau (không kèm markdown code block hoặc text rác):
 [
   {{
     "question_text": "Nội dung câu hỏi...",

@@ -350,3 +350,187 @@ async def test_tutor_chat_stream_sse(clients, monkeypatch):
     assert done_evt["suggested_followups"] == ["Cho ví dụ minh họa?"]
     assert [(c["number"], c["filename"], c["page"]) for c in done_evt["citations"]] == [(1, "stream_notes.pdf", 5)]
 
+
+
+def test_english_pdf_morphological_matching_without_api():
+    """Kiểm thử khớp hình thái tiếng Anh (số nhiều/quá khứ) không cần gọi Gemini."""
+    from types import SimpleNamespace
+    from app.services.tutor_sources import find_tutor_passages
+
+    docs = [
+        SimpleNamespace(
+            id="doc-morph",
+            filename="ml_notes.pdf",
+            status="completed",
+            extracted_text=(
+                "--- Trang 4 ---\n"
+                "When training linear models, gradients update weights while regularized loss prevents noise."
+            ),
+        )
+    ]
+    passages = find_tutor_passages(
+        concept_name="Gradient Update",
+        question="How does a gradient update weight when loss is regularize?",
+        previous_question="",
+        documents=docs,
+    )
+    assert len(passages) == 1
+    assert passages[0].page == 4
+
+
+@pytest.mark.asyncio
+async def test_cross_lingual_english_pdf_with_vietnamese_query_and_cache(monkeypatch):
+    """Kiểm thử PDF tiếng Anh + câu hỏi thuần tiếng Việt kích hoạt mở rộng từ khóa có cache."""
+    from types import SimpleNamespace
+    from google import genai
+    from app.core.config import settings
+    from app.services.tutor_sources import (
+        clear_expansion_cache,
+        find_concept_passages_async,
+        find_tutor_passages_async,
+    )
+
+    clear_expansion_cache()
+    docs = [
+        SimpleNamespace(
+            id="doc-en",
+            filename="cs229_notes.pdf",
+            status="completed",
+            extracted_text=(
+                "--- Trang 1 ---\n"
+                "CS229 Machine Learning Lecture Notes and Course Syllabus Overview.\n"
+                "--- Trang 18 ---\n"
+                "Overfitting happens when a model memorizes training noise on a small dataset. "
+                "Regularization penalties reduce generalization error and variance."
+            ),
+        )
+    ]
+
+    calls = 0
+
+    class ExpansionClient:
+        def __init__(self, **kwargs):
+            self.aio = self
+            self.models = SimpleNamespace(generate_content=self.generate_content)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def generate_content(self, **kwargs):
+            nonlocal calls
+            calls += 1
+            return SimpleNamespace(
+                text='{"terms": ["overfitting", "regularization", "generalization error", "small dataset"]}'
+            )
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(genai, "Client", ExpansionClient)
+
+    tutor_hits = await find_tutor_passages_async(
+        concept_name="Tổng quát hóa",
+        question="Làm sao tránh học vẹt khi tập dữ liệu nhỏ?",
+        previous_question="",
+        documents=docs,
+    )
+    assert len(tutor_hits) == 1
+    assert tutor_hits[0].page == 18
+    assert calls == 1
+
+    # Gọi lại cùng truy vấn -> dùng cache, không gọi Gemini thêm lần nào
+    cached_hits = await find_tutor_passages_async(
+        concept_name="Tổng quát hóa",
+        question="Làm sao tránh học vẹt khi tập dữ liệu nhỏ?",
+        previous_question="",
+        documents=docs,
+    )
+    assert len(cached_hits) == 1 and cached_hits[0].page == 18
+    assert calls == 1
+
+    # Khái niệm thuần Việt trên giáo trình tiếng Anh phải tìm đúng Trang 18 thay vì rớt về Trang 1
+    concept_hits = await find_concept_passages_async(
+        concept_name="Quá khớp và Điều chuẩn",
+        concept_description="Hiện tượng mô hình học vẹt nhiễu trên tập huấn luyện.",
+        documents=docs,
+        limit=2,
+    )
+    assert concept_hits[0].page == 18
+    assert calls == 2
+
+
+@pytest.mark.asyncio
+async def test_cross_lingual_vietnamese_pdf_with_english_query_and_fail_open(monkeypatch):
+    """Kiểm thử chiều ngược PDF tiếng Việt + câu hỏi tiếng Anh, và an toàn khi Gemini lỗi."""
+    from types import SimpleNamespace
+    from google import genai
+    from app.core.config import settings
+    from app.services.tutor_sources import clear_expansion_cache, find_tutor_passages_async
+
+    clear_expansion_cache()
+    docs = [
+        SimpleNamespace(
+            id="doc-vi",
+            filename="giao_trinh_ai.pdf",
+            status="completed",
+            extracted_text=(
+                "--- Trang 6 ---\n"
+                "Hồi quy tuyến tính tìm tham số tối ưu hàm mất mát bình phương tối thiểu trên dữ liệu huấn luyện."
+            ),
+        )
+    ]
+
+    class ViExpansionClient:
+        def __init__(self, **kwargs):
+            self.aio = self
+            self.models = SimpleNamespace(generate_content=self.generate_content)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def generate_content(self, **kwargs):
+            return SimpleNamespace(
+                text='{"terms": ["hồi quy tuyến tính", "hàm mất mát", "tham số"]}'
+            )
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(genai, "Client", ViExpansionClient)
+
+    hits = await find_tutor_passages_async(
+        concept_name="Linear Regression",
+        question="How are parameters optimized with least squares loss?",
+        previous_question="",
+        documents=docs,
+    )
+    assert len(hits) == 1
+    assert hits[0].page == 6
+
+    # Kiểm tra fail-open khi API gặp lỗi mạng
+    clear_expansion_cache()
+
+    class BrokenClient:
+        def __init__(self, **kwargs):
+            self.aio = self
+            self.models = SimpleNamespace(generate_content=self.generate_content)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def generate_content(self, **kwargs):
+            raise RuntimeError("network down")
+
+    monkeypatch.setattr(genai, "Client", BrokenClient)
+    safe_hits = await find_tutor_passages_async(
+        concept_name="Linear Regression",
+        question="How are parameters optimized with least squares loss?",
+        previous_question="",
+        documents=docs,
+    )
+    assert safe_hits == []

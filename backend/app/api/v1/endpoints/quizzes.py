@@ -449,7 +449,7 @@ async def start_exam(req: ExamStart, actor: User = Depends(current_user), db: As
     if len(rows) < req.count:
         from app.models import Course, Document
         from app.engines.quiz_generator_engine import QuizGeneratorEngine
-        from app.services.tutor_sources import find_concept_passages
+        from app.services.tutor_sources import find_concept_passages_async
 
         course_obj = await db.get(Course, req.course_id)
         concepts = list((await db.scalars(select(Concept).where(Concept.course_id == req.course_id))).all())
@@ -464,7 +464,7 @@ async def start_exam(req: ExamStart, actor: User = Depends(current_user), db: As
             for c in concepts:
                 if len(rows) >= req.count:
                     break
-                passages = find_concept_passages(c.name, c.description or "", docs, limit=2)
+                passages = await find_concept_passages_async(c.name, c.description or "", docs, limit=2)
                 generated = await QuizGeneratorEngine.generate_questions(
                     concept_name=c.name,
                     concept_description=c.description or "",

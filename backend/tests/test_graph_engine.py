@@ -119,3 +119,27 @@ async def test_course_and_graph_api(clients):
     # 5. Dọn dẹp khóa học sau khi test xong (tránh sinh rác CSDL)
     del_res = await ac.delete(f"/api/v1/courses/{course_id}")
     assert del_res.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_heuristic_extracts_english_chapter_headings(monkeypatch):
+    """Kiểm thử chế độ heuristic vẫn tách được tiêu đề Chapter/Section từ PDF tiếng Anh."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
+    english_text = (
+        "--- Trang 1 ---\n"
+        "Chapter 1: Linear Regression Fundamentals\n"
+        "Linear models predict continuous outputs from weighted input features.\n"
+        "Chapter 2: Gradient Descent Optimization\n"
+        "Iterative updates move parameters along the negative gradient direction.\n"
+        "Chapter 3: Regularization and Bias Variance\n"
+        "Penalties prevent overfitting when model capacity exceeds sample size.\n"
+    )
+    concepts, prereqs, topo = await KnowledgeGraphEngine.extract_from_text(english_text, "Machine Learning")
+    slugs = [c.slug for c in concepts]
+    assert len(concepts) >= 3
+    assert "linear-regression-fundamentals" in slugs
+    assert "gradient-descent-optimization" in slugs
+    assert len(prereqs) >= 2
+    assert len(topo) == len(concepts)

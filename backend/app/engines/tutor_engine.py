@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.services.gemini import generate_content
 from app.services.lecture_sources import normalized
 from app.services.tutor_groundwork import casual_reply, is_tutor_followup, padding_reply
-from app.services.tutor_sources import TutorPassage, find_tutor_passages
+from app.services.tutor_sources import TutorPassage, find_tutor_passages_async
 from app.schemas.tutor import (
     ChatMessage,
     TutorChatResponse,
@@ -103,8 +103,8 @@ class PedagogicalTutorEngine:
         if greeting := casual_reply(user_message):
             return answer(greeting, "casual")
 
-        passages = await asyncio.to_thread(
-            find_tutor_passages, concept_name, user_message, previous_question, documents,
+        passages = await find_tutor_passages_async(
+            concept_name, user_message, previous_question, documents,
         )
         if settings.GEMINI_API_KEY:
             try:
@@ -239,8 +239,8 @@ class PedagogicalTutorEngine:
             return
 
         yield {"type": "status", "step": "searching_docs", "label": "Đang tra cứu đoạn trích trong giáo trình…"}
-        passages = await asyncio.to_thread(
-            find_tutor_passages, concept_name, user_message, previous_question, documents,
+        passages = await find_tutor_passages_async(
+            concept_name, user_message, previous_question, documents,
         )
 
         if passages:
@@ -724,7 +724,7 @@ Mô tả khái niệm: "{concept_description}"
 Tài liệu giáo trình đính kèm:
 \"\"\"{context_snip}\"\"\"
 
-Yêu cầu cấu trúc bài giảng (Sâu sắc, giàu thông tin thực chất từ tài liệu, hỗ trợ Markdown & công thức LaTeX `$...$`):
+Yêu cầu cấu trúc bài giảng (Biên soạn hoàn toàn bằng tiếng Việt tự nhiên dù tài liệu đính kèm viết bằng tiếng Anh, giữ thuật ngữ gốc trong ngoặc khi cần; hỗ trợ Markdown & công thức LaTeX `$...$`):
 1. title: Tiêu đề học thuật rõ ràng của bài giảng.
 2. citation: Nêu rõ trích dẫn tài liệu (ví dụ: "Giáo trình {course_title} • Tài liệu {document_filename}").
 3. slides: Danh sách đúng 4 phần kiến thức chuyên sâu (mỗi phần trình bày rõ ràng, súc tích nhưng ĐỦ CHI TIẾT ĐỂ TỰ HỌC):

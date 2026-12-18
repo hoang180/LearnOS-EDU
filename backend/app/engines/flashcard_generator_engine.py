@@ -73,7 +73,7 @@ TRÍCH ĐOẠN TÀI LIỆU NGUỒN:
 {context_snippet}
 
 NGUYÊN TẮC BẮT BUỘC (GIÀU THÔNG TIN, TRÁNH VĂN MẪU AI):
-1. Viết trực diện, đầy đủ ý nghĩa học thuật, chính xác theo đúng thuật ngữ, số liệu, công thức, tham số hoặc luận điểm có trong tài liệu nguồn. Có thể dùng Markdown (`**in đậm**`, danh sách `- ...`) và LaTeX (`$...$`) cho công thức.
+1. Viết toàn bộ thẻ bằng tiếng Việt tự nhiên, trực diện và chính xác theo đúng thuật ngữ, số liệu, công thức, tham số hoặc luận điểm trong tài liệu nguồn (nếu nguồn bằng tiếng Anh, đọc hiểu rồi trình bày bằng tiếng Việt kèm thuật ngữ gốc trong ngoặc khi cần). Có thể dùng Markdown (`**in đậm**`, danh sách `- ...`) và LaTeX (`$...$`) cho công thức.
 2. TUYỆT ĐỐI KHÔNG viết các câu ví von sáo rỗng chung chung (như "giống như nền móng công trình", "như chiếc la bàn", "như đường trơn", "không nên học vẹt").
 3. Phân bổ thẻ hợp lý qua các nhóm `category` phù hợp nhất với nội dung thật:
    - DEFINITION: Khái niệm, đặc điểm, bản chất, điều kiện hoặc tiêu chí nhận diện chi tiết.
