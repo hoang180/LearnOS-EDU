@@ -3,13 +3,13 @@
 % =====================================================================
 % CAU HINH THONG TIN CA NHAN VA ANH LOGO TRUONG (CHINH SUA TAI DAY)
 % Huong dan chen anh len Overleaf:
-% 1. Tai anh logo truong/Vien (vi du: logo_truong.png) vao cung thu muc voi file .tex
-% 2. Doi ten file trong \LogoTruong neu can, hoac giu nguyen ten logo_truong.png
+% 1. Tai anh logo truong/Vien (vi du: logouet.png hoac logouet.jpg) vao cung thu muc voi file .tex
+% 2. Doi ten file trong \LogoTruong neu can, hoac giu nguyen ten logouet.png
 % =====================================================================
 \newcommand{\TenDaiHoc}{ĐẠI HỌC QUỐC GIA HÀ NỘI}
 \newcommand{\TenTruong}{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
 \newcommand{\TenVien}{VIỆN TRÍ TUỆ NHÂN TẠO}
-\newcommand{\LogoTruong}{logo_truong.png}
+\newcommand{\LogoTruong}{logouet.png}
 \newcommand{\TenSinhVien}{NGUYỄN MINH HOÀNG}
 \newcommand{\MaSinhVien}{24022339}
 \newcommand{\TenDeTai}{LEARNOS: HỆ THỐNG HỌC TẬP THÍCH ỨNG ĐA TÁC TỬ DỰA TRÊN ĐỒ THỊ TRI THỨC VÀ MÔ HÌNH NGƯỜI HỌC}
@@ -127,23 +127,24 @@
   \end{tikzpicture}%
 }
 
-% Lenh chen anh logo co hop du phong neu chua tai anh len Overleaf
+% Lenh chen anh logo (tu dong tim logouet.png / .jpg / .jpeg / .pdf, co khung du phong neu thieu)
 \newcommand{\ChenLogoTruong}{%
   \IfFileExists{\LogoTruong}{%
     \includegraphics[width=3.2cm,height=3.2cm,keepaspectratio]{\LogoTruong}%
   }{%
-    \begin{tikzpicture}
-      \node[
-        draw=black!65,
-        dashed,
-        rounded corners=6pt,
-        minimum width=3.4cm,
-        minimum height=3.4cm,
-        align=center,
-        fill=boxgray,
-        font=\small\color{black!70}
-      ] {Vị trí ảnh Logo\\Trường / Viện\\[4pt]\footnotesize\texttt{\expandafter\detokenize\expandafter{\LogoTruong}}};
-    \end{tikzpicture}%
+    \IfFileExists{logouet.jpg}{%
+      \includegraphics[width=3.2cm,height=3.2cm,keepaspectratio]{logouet.jpg}%
+    }{%
+      \IfFileExists{logouet.jpeg}{%
+        \includegraphics[width=3.2cm,height=3.2cm,keepaspectratio]{logouet.jpeg}%
+      }{%
+        \IfFileExists{logouet.pdf}{%
+          \includegraphics[width=3.2cm,height=3.2cm,keepaspectratio]{logouet.pdf}%
+        }{%
+          \fbox{\parbox[c][2.8cm][c]{3.2cm}{\centering\small Vị trí ảnh Logo\\Trường / Viện\\[4pt]\footnotesize\texttt{logouet.png}}}%
+        }%
+      }%
+    }%
   }%
 }
 
