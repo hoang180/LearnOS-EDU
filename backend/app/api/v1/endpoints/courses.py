@@ -1203,6 +1203,7 @@ async def generate_ai_questions_for_concept(
 class FlashcardGenerateRequest(BaseModel):
     concept_id: Optional[str] = None
     count_per_concept: Optional[int] = 3
+    replace_seeds: bool = False
 
 
 class FlashcardCreateRequest(BaseModel):
@@ -1282,44 +1283,123 @@ async def list_course_flashcards(
         select(Flashcard).where(Flashcard.course_id == course_id).order_by(Flashcard.created_at.desc())
     )).all()
 
-    # Nếu khóa học mới có concept nhưng chưa có thẻ nào trong DB, tự tạo bộ thẻ khởi đầu bám sát mô tả + PDF
-    if not cards and concepts:
+    # Nếu khóa học mới có concept nhưng chưa có thẻ nào, hoặc chỉ còn thẻ seed tiếng Anh cũ chưa ôn,
+    # tự động tạo/làm sạch sang bộ thẻ tiếng Việt dùng Gemini (hoặc heuristic sạch khi offline).
+    should_seed = not cards and bool(concepts)
+    stale_seed_ids = [
+        fc.id for fc in cards if FlashcardGeneratorEngine.needs_vietnamese_cleanup(fc)
+    ]
+    if should_seed or stale_seed_ids:
         docs = (await db.scalars(
             select(Document).where(Document.course_id == course_id, Document.status == "completed")
         )).all()
-        created_cards = []
-        for c in concepts:
-            passages = await find_concept_passages_async(c.name, c.description or "", docs, limit=3)
-            starter = FlashcardGeneratorEngine._generate_with_heuristic(
-                concept_name=c.name,
-                concept_description=c.description or "",
-                course_title=course.title,
-                count=3,
-                passages=passages,
+        if should_seed:
+            target_concepts = list(concepts[:10])
+            sem = asyncio.Semaphore(3)
+
+            async def _build_starter(c_obj):
+                async with sem:
+                    passages = await find_concept_passages_async(c_obj.name, c_obj.description or "", docs, limit=3)
+                    combined = "\n\n".join(p.excerpt for p in passages) if passages else None
+                    if settings.GEMINI_API_KEY:
+                        generated = await FlashcardGeneratorEngine.generate_flashcards(
+                            concept_name=c_obj.name,
+                            concept_description=c_obj.description or "",
+                            course_title=course.title,
+                            document_context=combined,
+                            count=2,
+                            passages=passages,
+                        )
+                    else:
+                        generated = FlashcardGeneratorEngine._generate_with_heuristic(
+                            concept_name=c_obj.name,
+                            concept_description=c_obj.description or "",
+                            course_title=course.title,
+                            count=2,
+                            passages=passages,
+                        )
+                    return c_obj.id, generated
+
+            built_batches = await asyncio.gather(*(_build_starter(c) for c in target_concepts))
+            created_cards = []
+            for c_id, starter in built_batches:
+                for item in starter:
+                    fc = Flashcard(
+                        course_id=course_id,
+                        concept_id=c_id,
+                        created_by=None,
+                        source_type="seed",
+                        category=item["category"],
+                        front_title=item["front_title"],
+                        back_definition=item["back_definition"],
+                        analogy=item.get("analogy"),
+                        pitfall=item.get("pitfall"),
+                        importance=item.get("importance", 4),
+                        source_document_id=item.get("source_document_id"),
+                        source_filename=item.get("source_filename"),
+                        source_page=item.get("source_page"),
+                        source_excerpt=item.get("source_excerpt"),
+                    )
+                    db.add(fc)
+                    created_cards.append(fc)
+            await db.commit()
+            for fc in created_cards:
+                await db.refresh(fc)
+            cards = created_cards
+        elif stale_seed_ids:
+            # Chỉ tự dọn các thẻ seed cũ chưa từng có tiến độ ôn tập của học viên để tránh mất lịch SM-2
+            studied_ids = set(
+                (await db.scalars(
+                    select(FlashcardProgress.flashcard_id).where(FlashcardProgress.flashcard_id.in_(stale_seed_ids))
+                )).all()
             )
-            for item in starter:
-                fc = Flashcard(
-                    course_id=course_id,
-                    concept_id=c.id,
-                    created_by=None,
-                    source_type="seed",
-                    category=item["category"],
-                    front_title=item["front_title"],
-                    back_definition=item["back_definition"],
-                    analogy=item.get("analogy"),
-                    pitfall=item.get("pitfall"),
-                    importance=item.get("importance", 4),
-                    source_document_id=item.get("source_document_id"),
-                    source_filename=item.get("source_filename"),
-                    source_page=item.get("source_page"),
-                    source_excerpt=item.get("source_excerpt"),
-                )
-                db.add(fc)
-                created_cards.append(fc)
-        await db.commit()
-        for fc in created_cards:
-            await db.refresh(fc)
-        cards = created_cards
+            removable = [fc for fc in cards if fc.id in stale_seed_ids and fc.id not in studied_ids]
+            if removable:
+                affected_cids = list(dict.fromkeys(fc.concept_id for fc in removable if fc.concept_id in concept_map))
+                for old_fc in removable:
+                    await db.delete(old_fc)
+                sem = asyncio.Semaphore(3)
+
+                async def _rebuild_seed(c_obj):
+                    async with sem:
+                        passages = await find_concept_passages_async(c_obj.name, c_obj.description or "", docs, limit=3)
+                        combined = "\n\n".join(p.excerpt for p in passages) if passages else None
+                        generated = await FlashcardGeneratorEngine.generate_flashcards(
+                            concept_name=c_obj.name,
+                            concept_description=c_obj.description or "",
+                            course_title=course.title,
+                            document_context=combined,
+                            count=2,
+                            passages=passages,
+                        )
+                        return c_obj.id, generated
+
+                rebuilt = await asyncio.gather(*(_rebuild_seed(concept_map[cid]) for cid in affected_cids[:10]))
+                new_fcs = []
+                for cid, items in rebuilt:
+                    for item in items:
+                        nfc = Flashcard(
+                            course_id=course_id,
+                            concept_id=cid,
+                            created_by=None,
+                            source_type="seed",
+                            category=item["category"],
+                            front_title=item["front_title"],
+                            back_definition=item["back_definition"],
+                            analogy=item.get("analogy"),
+                            pitfall=item.get("pitfall"),
+                            importance=item.get("importance", 4),
+                            source_document_id=item.get("source_document_id"),
+                            source_filename=item.get("source_filename"),
+                            source_page=item.get("source_page"),
+                            source_excerpt=item.get("source_excerpt"),
+                        )
+                        db.add(nfc)
+                        new_fcs.append(nfc)
+                await db.commit()
+                cards = [fc for fc in cards if fc not in removable] + new_fcs
+                for nfc in new_fcs:
+                    await db.refresh(nfc)
     elif cards and concepts and any(not c.source_excerpt for c in cards):
         docs = (await db.scalars(
             select(Document).where(Document.course_id == course_id, Document.status == "completed")
@@ -1557,6 +1637,7 @@ async def generate_ai_flashcards(
 
     req_concept_id = payload.concept_id if payload else None
     count_per_concept = payload.count_per_concept if payload and payload.count_per_concept else 3
+    replace_seeds = bool(payload.replace_seeds) if payload else False
 
     all_concepts = (await db.scalars(
         select(Concept).where(Concept.course_id == course_id).order_by(Concept.created_at, Concept.name)
@@ -1571,22 +1652,29 @@ async def generate_ai_flashcards(
     else:
         concepts = all_concepts
 
+    sem = asyncio.Semaphore(3)
+
+    async def _gen_for_concept(c_obj):
+        async with sem:
+            passages = await find_concept_passages_async(c_obj.name, c_obj.description or "", docs, limit=3)
+            combined_docs = "\n\n".join([p.excerpt for p in passages]) if passages else ""
+            cards = await FlashcardGeneratorEngine.generate_flashcards(
+                concept_name=c_obj.name,
+                concept_description=c_obj.description or "",
+                course_title=course.title,
+                document_context=combined_docs,
+                count=count_per_concept,
+                passages=passages,
+            )
+            return c_obj.id, cards
+
+    generated_batches = await asyncio.gather(*(_gen_for_concept(c) for c in concepts))
     created_records = []
-    for c in concepts:
-        passages = await find_concept_passages_async(c.name, c.description or "", docs, limit=3)
-        combined_docs = "\n\n".join([p.excerpt for p in passages]) if passages else ""
-        cards = await FlashcardGeneratorEngine.generate_flashcards(
-            concept_name=c.name,
-            concept_description=c.description or "",
-            course_title=course.title,
-            document_context=combined_docs,
-            count=count_per_concept,
-            passages=passages,
-        )
+    for cid, cards in generated_batches:
         for card in cards:
             fc = Flashcard(
                 course_id=course_id,
-                concept_id=c.id,
+                concept_id=cid,
                 created_by=actor.id,
                 source_type="ai",
                 category=card.get("category", "DEFINITION"),
@@ -1602,6 +1690,18 @@ async def generate_ai_flashcards(
             )
             db.add(fc)
             created_records.append(fc)
+
+    if replace_seeds and created_records:
+        target_ids = [c.id for c in concepts]
+        old_seeds = (await db.scalars(
+            select(Flashcard).where(
+                Flashcard.course_id == course_id,
+                Flashcard.concept_id.in_(target_ids),
+                Flashcard.source_type == "seed",
+            )
+        )).all()
+        for old_fc in old_seeds:
+            await db.delete(old_fc)
 
     await db.commit()
     for fc in created_records:

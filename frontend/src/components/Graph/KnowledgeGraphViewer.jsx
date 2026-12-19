@@ -155,7 +155,7 @@ function computeDagLayout(graphData, learnerStatesMap, timeWarpDays = 0) {
           slug: node.slug,
           code: node.code || node.slug,
           description: node.description,
-          bloomLevel: node.bloom_level || 'Hiểu sâu & Vận dụng',
+          bloomLevel: node.bloom_level || 'Hiểu sâu và Vận dụng',
           importanceWeight: node.importance_weight || 1.0,
           mastery: effectiveMastery,
           rawMastery: rawMastery,

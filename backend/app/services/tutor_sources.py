@@ -41,13 +41,25 @@ _VI_DIACRITIC_RE = re.compile(
 )
 
 def _is_toc_or_boilerplate_chunk(excerpt: str) -> bool:
-    """Nhận diện trang mục lục dấu chấm kéo dài hoặc trang thông tin xuất bản để tránh trích dẫn nhầm."""
+    """Nhận diện trang mục lục, danh mục chương hoặc trang thông tin xuất bản để tránh trích dẫn nhầm."""
     if len(_TOC_DOTS_RE.findall(excerpt)) >= 2:
         return True
     low = excerpt.lower()
-    if any(m in low for m in ("library of congress", "cataloging-in-publication", "all rights reserved")):
+    if any(
+        m in low
+        for m in (
+            "library of congress",
+            "cataloging-in-publication",
+            "all rights reserved",
+            "list of data structures",
+            "list of figures",
+            "table of contents",
+        )
+    ):
         return True
     if low.startswith("mục lục") or "mục lục trang" in low[:80]:
+        return True
+    if len(re.findall(r"(?:^|\s)\d+(?:\.\d+){0,2}\.\s+[A-ZÀ-Ỹ]", excerpt)) >= 4:
         return True
     return False
 
@@ -425,6 +437,22 @@ async def find_tutor_passages_async(
     )
 
 
+def _extract_concept_phrases(concept_name: str) -> list[str]:
+    """Tách các cụm thuật ngữ nhiều từ từ tên khái niệm (cả phần chính lẫn phần tiếng Anh trong ngoặc)."""
+    parts = [concept_name] + re.findall(r"\(([^)]+)\)", concept_name or "")
+    prefix = re.split(r"\s*\(", concept_name or "", maxsplit=1)[0]
+    if prefix:
+        parts.append(prefix)
+    phrases: list[str] = []
+    seen: set[str] = set()
+    for part in parts:
+        ph = normalized(part)
+        if len(ph.split()) >= 2 and ph not in seen:
+            seen.add(ph)
+            phrases.append(ph)
+    return phrases
+
+
 def _find_concept_passages_with_stats(
     concept_name: str,
     concept_description: str,
@@ -438,7 +466,9 @@ def _find_concept_passages_with_stats(
 
     topic = _terms(concept_name)
     desc = _terms(concept_description or "")
+    topic_phrases = _extract_concept_phrases(concept_name)
     extra_set, extra_phrases = _extract_extra_terms_and_phrases(extra_terms)
+    all_phrases = list(dict.fromkeys([*topic_phrases, *extra_phrases]))
     needles = topic | desc | extra_set
 
     chunks = []
@@ -451,23 +481,32 @@ def _find_concept_passages_with_stats(
         if not fallback_chunks and len(passage.excerpt) > 40:
             fallback_chunks.append(passage)
         matches = needles & excerpt_terms
-        phrase_hits = sum(1 for ph in extra_phrases if f" {ph} " in f" {excerpt_norm} ")
-        if matches or phrase_hits:
+        topic_phrase_hits = sum(1 for ph in topic_phrases if f" {ph} " in f" {excerpt_norm} ")
+        extra_phrase_hits = sum(1 for ph in extra_phrases if f" {ph} " in f" {excerpt_norm} ")
+        if matches or topic_phrase_hits or extra_phrase_hits:
             frequencies.update(matches)
-            chunks.append((matches, phrase_hits, passage))
+            chunks.append((matches, topic_phrase_hits, extra_phrase_hits, passage))
 
     if not chunks:
         return fallback_chunks[:limit], 0
 
+    intro_asked = bool({"introduction", "preface", "mo", "dau"} & topic)
     scores = []
-    for matches, phrase_hits, passage in chunks:
+    for matches, topic_phrase_hits, extra_phrase_hits, passage in chunks:
         score = sum(
             (4 * (term in topic) + 1.5 * (term in desc) + 3.5 * (term in extra_set))
             / (frequencies[term] ** 0.5)
             for term in matches
-        ) + (4.5 * phrase_hits)
+        ) + (6.5 * topic_phrase_hits) + (4.5 * extra_phrase_hits)
         if _is_toc_or_boilerplate_chunk(passage.excerpt):
             score *= 0.12
+        elif (
+            not intro_asked
+            and topic_phrase_hits == 0
+            and extra_phrase_hits == 0
+            and any(m in passage.excerpt.lower()[:120] for m in ("1.1 introduction", "§1.1", "preface"))
+        ):
+            score *= 0.35
         scores.append((score, passage))
 
     return _dedupe_ranked(scores, limit), len(chunks)

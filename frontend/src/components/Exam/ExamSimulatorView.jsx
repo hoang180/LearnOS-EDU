@@ -124,7 +124,7 @@ export default function ExamSimulatorView({
 
           <div className="setup-configs-grid">
             <div className="config-box">
-              <span className="config-label">Thời lượng &amp; cấu trúc đề:</span>
+              <span className="config-label">Thời lượng và cấu trúc đề:</span>
               <div className="config-options-group" style={{ flexWrap: 'wrap' }}>
                 {[
                   [15, 10],

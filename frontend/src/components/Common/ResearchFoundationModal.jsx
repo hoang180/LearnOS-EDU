@@ -26,21 +26,21 @@ const FALLBACK_BLUEPRINT = {
   core_agent_modules: [
     {
       section: '§ 2 · Memory Module',
-      title: 'Trí nhớ Ngắn hạn & Dài hạn Có Cấu trúc',
+      title: 'Trí nhớ Ngắn hạn và Dài hạn Có Cấu trúc',
       implementation:
         'Lưu ngữ cảnh hội thoại theo chủ đề (Short-term) kết hợp hồ sơ năng lực BKT, độ bền trí nhớ Ebbinghaus, lịch ôn SM-2 và chuỗi bằng chứng Evidence (Long-term).',
       live_metric: 'Đang đồng bộ theo lớp học'
     },
     {
-      section: '§ 2 & § 4.3.2 · Tool-Use Module',
-      title: 'Tích hợp Công cụ Truy xuất, Toán học & Sandbox Thực thi',
+      section: '§ 2 và § 4.3.2 · Công cụ',
+      title: 'Tích hợp Công cụ Truy xuất, Toán học và Sandbox Thực thi',
       implementation:
         'Truy xuất đoạn trích PDF tới từng trang, kiểm định DAG không chu trình bằng NetworkX, mô hình xác suất BKT/Decay và môi trường chạy Python WebAssembly (Pyodide).',
       live_metric: 'Gắn trực tiếp tài liệu gốc'
     },
     {
-      section: '§ 2 & § 3.1.3 · Planning Module',
-      title: 'Hoạch định Lộ trình Đa mục tiêu & Thích ứng Chiến lược',
+      section: '§ 2 và § 3.1.3 · Hoạch định',
+      title: 'Hoạch định Lộ trình Đa mục tiêu và Thích ứng Chiến lược',
       implementation:
         'Tối ưu hóa hành động tiếp theo theo quỹ thời gian (15–60 phút), cân bằng 4 mục tiêu: vá lỗ hổng tiên quyết, chống quên Ebbinghaus, luyện vận dụng và mở bài mới kèm giải thích tường minh.',
       live_metric: 'Tối ưu theo DAG tiên quyết'
@@ -50,27 +50,27 @@ const FALLBACK_BLUEPRINT = {
     teaching_assistance: [
       {
         section: '§ 3.1.1 · Classroom Simulation (CS)',
-        name: 'Mô phỏng Lớp học Đa Persona & Giám sát Sư phạm',
+        name: 'Mô phỏng Lớp học Đa Persona và Giám sát Sư phạm',
         mechanism:
           'Mô phỏng 3 nhóm nhận thức (Hổng tiên quyết, Học bề mặt/Ngộ nhận, Phản biện) kết hợp Supervisor Agent dự báo điểm nghẽn và gợi ý chỉnh giáo án trước giờ dạy.'
       },
       {
         section: '§ 3.1.2 · Feedback Comment Generation (FCG)',
-        name: 'Chấm & Phản biện Nhận xét 2 Tác tử (Generator + Critic)',
+        name: 'Chấm và Phản biện Nhận xét 2 Tác tử (Generator - Critic)',
         mechanism:
           'Agent 1 chấm theo rubric 4 tiêu chí; Agent 2 kiểm chứng đối chiếu PDF gốc, cắt bỏ khen sáo rỗng (over-praise) và tạo câu hỏi gợi mở Socratic.'
       },
       {
-        section: '§ 3.1.3 & § 5.3 · Graph-Grounded Resource & Assessment Studio',
-        name: 'Trích xuất Knowledge Graph (FOKE-style) & Teacher-in-the-loop',
+        section: '§ 3.1.3 và § 5.3 · Graph-Grounded Resource Studio',
+        name: 'Trích xuất Knowledge Graph và Giám sát Giảng viên',
         mechanism:
           'Tự động xây dựng DAG khái niệm, câu hỏi ngộ nhận và thẻ nhớ từ PDF; giảng viên trực tiếp biên tập đồ thị và theo dõi Classroom Radar Heatmap.'
       }
     ],
     student_support: [
       {
-        section: '§ 3.2.1 · Adaptive Learning (AL) & LBT',
-        name: 'CAT Thích ứng Độ khó, Gia sư 3 Chiến lược & Feynman Teach-Back',
+        section: '§ 3.2.1 · Học thích ứng (AL) và Giảng lại',
+        name: 'CAT Thích ứng Độ khó, Gia sư 3 Chiến lược và Feynman',
         mechanism:
           'Tự động nâng/hạ độ khó câu hỏi, đổi phong cách giảng (Ẩn dụ -> Socratic -> Phản biện biên) và học qua giảng lại (Learning-by-Teaching).'
       },
@@ -81,8 +81,8 @@ const FALLBACK_BLUEPRINT = {
           'Kết hợp BKT định lượng, suy giảm trí nhớ Ebbinghaus và vấn đáp ngôn ngữ tự nhiên có Critic chống đoán mò từ khóa.'
       },
       {
-        section: '§ 3.2.3 · Error Correction & Detection (ECD)',
-        name: 'Chẩn đoán Ngộ nhận & Rẽ nhánh Cứu trợ Tiên quyết',
+        section: '§ 3.2.3 · Chẩn đoán và Sửa lỗi (ECD)',
+        name: 'Chẩn đoán Ngộ nhận và Rẽ nhánh Cứu trợ Tiên quyết',
         mechanism:
           'Phân tách lỗi PREREQUISITE_GAP, MISCONCEPTION và CARELESS; tự động lùi về kiểm tra khái niệm tiên quyết gốc trước khi quay lại bài chính.'
       }
@@ -91,7 +91,7 @@ const FALLBACK_BLUEPRINT = {
   ecosystem_safeguards: [
     'Chống ảo giác (§ 5.2): Mọi câu trả lời Gia sư, Bài giảng và Flashcard đều gắn trích dẫn trang PDF gốc có thể mở đối chiếu ngay.',
     'Chống lệ thuộc AI (§ 5.2): Phản hồi theo phương pháp Socratic và kiểm định 2 tác tử, hướng dẫn tự sửa thay vì làm bài hộ.',
-    'Kiểm soát của Giảng viên (§ 5.2 & § 5.3): Teacher-in-the-loop trên toàn bộ Đồ thị tri thức, Ngân hàng đề và Radar năng lực lớp học.'
+    'Kiểm soát của Giảng viên (§ 5.2, § 5.3): Teacher-in-the-loop trên toàn bộ Đồ thị tri thức, Ngân hàng đề và Radar năng lực lớp học.'
   ]
 };
 
@@ -306,7 +306,7 @@ export default function ResearchFoundationModal({ isOpen, onClose, courseId, cou
           <section className="rf-section">
             <div className="rf-section-head">
               <ShieldCheck size={16} />
-              <h3>3. Cơ chế Kiểm chứng &amp; Đạo đức Sư phạm (§ 5.2 &amp; § 5.3)</h3>
+              <h3>3. Cơ chế Kiểm chứng và Đạo đức Sư phạm (§ 5.2, § 5.3)</h3>
             </div>
             <div className="rf-safeguards">
               {(bp.ecosystem_safeguards || []).map((rule, idx) => (

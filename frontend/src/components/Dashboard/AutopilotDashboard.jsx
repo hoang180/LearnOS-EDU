@@ -366,7 +366,7 @@ export default function AutopilotDashboard({
                       </div>
 
                       <div className="syllabus-actions">
-                        <button type="button" className="row-tool-btn" onClick={() => jumpToConcept(item.id, 'tutor')} title="Xem tóm tắt bài giảng & hỏi AI">
+                        <button type="button" className="row-tool-btn" onClick={() => jumpToConcept(item.id, 'tutor')} title="Xem tóm tắt bài giảng và hỏi AI">
                           <BookOpen size={13} />
                           <span>Bài giảng</span>
                         </button>
@@ -448,7 +448,7 @@ export default function AutopilotDashboard({
               <button type="button" className="quick-tool-tile" onClick={() => onNavigateToTab('timeline')}>
                 <span className="qt-icon"><CheckCircle2 size={16} /></span>
                 <div className="qt-text">
-                  <strong>Lịch sử & Tiến độ</strong>
+                  <strong>Lịch sử và Tiến độ</strong>
                   <small>Theo dõi từng lần làm bài và điểm cải thiện</small>
                 </div>
                 <ArrowRight size={14} />

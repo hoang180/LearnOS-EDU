@@ -57,6 +57,21 @@ export default function FlashcardsView({
   const [sessionCompleted, setSessionCompleted] = useState(false);
   const [pdfCitationTarget, setPdfCitationTarget] = useState(null);
   const [viewMode, setViewMode] = useState('flip'); // 'flip' | 'sheet'
+  const [expandedExcerpts, setExpandedExcerpts] = useState({});
+
+  const cleanText = (txt) => (txt ? String(txt).replace(/\s+&\s+/g, ' và ') : txt);
+  const isRedundantAnalogy = (card) => {
+    const a = String(card?.analogy || '').trim();
+    if (!a) return true;
+    if (a.startsWith('Trích trực tiếp giáo trình') || a.startsWith('Nội dung mở rộng tại')) return true;
+    const ex = String(card?.source_excerpt || '').trim();
+    if (ex.length > 40 && a.includes(ex.slice(0, 40))) return true;
+    return false;
+  };
+  const toggleExcerpt = (cardId, e) => {
+    if (e) e.stopPropagation();
+    setExpandedExcerpts((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
+  };
 
   // Session Analytics & Memory Retention Tracking
   const [sessionStats, setSessionStats] = useState({
@@ -267,6 +282,10 @@ export default function FlashcardsView({
   }, [handleNext, handlePrev, handleFlip, handleRating, isFlipped, sessionCompleted, viewMode]);
 
   // 5. AI Flashcards Generator Trigger (grounded in PDF pages & saved to DB)
+  const hasSeedInScope = deck.some(
+    (c) => c.source_type === 'seed' && (selectedConceptFilter === 'ALL' || c.concept_id === selectedConceptFilter)
+  );
+
   const handleGenerateAIFlashcards = async () => {
     if (!courseId || isGeneratingAI) return;
     setIsGeneratingAI(true);
@@ -274,18 +293,23 @@ export default function FlashcardsView({
 
     try {
       const targetConceptId = selectedConceptFilter !== 'ALL' ? selectedConceptFilter : null;
-      const result = await apiClient.generateAIFlashcards(courseId, targetConceptId, 3);
+      const shouldReplaceSeeds = hasSeedInScope;
+      const result = await apiClient.generateAIFlashcards(courseId, targetConceptId, 3, shouldReplaceSeeds);
 
       if (result && result.flashcards && result.flashcards.length > 0) {
-        const existingIds = new Set(deck.map(c => c.id));
-        const newCards = result.flashcards.filter(c => !existingIds.has(c.id));
-        setDeck(prev => [...newCards, ...prev]);
-        setCurrentIndex(0);
-        setIsFlipped(false);
-        setSessionCompleted(false);
-        setDueOnlyFilter(false);
+        if (shouldReplaceSeeds) {
+          await fetchDeck();
+        } else {
+          const existingIds = new Set(deck.map(c => c.id));
+          const newCards = result.flashcards.filter(c => !existingIds.has(c.id));
+          setDeck(prev => [...newCards, ...prev]);
+          setCurrentIndex(0);
+          setIsFlipped(false);
+          setSessionCompleted(false);
+          setDueOnlyFilter(false);
+        }
 
-        setAiGenMessage(`✓ Đã trích xuất và lưu ${newCards.length} thẻ mới bám sát giáo trình PDF!`);
+        setAiGenMessage(`✓ Đã tạo và lưu ${result.flashcards.length} thẻ tiếng Việt bám sát giáo trình PDF!`);
         setTimeout(() => setAiGenMessage(null), 5000);
       }
     } catch (err) {
@@ -460,7 +484,7 @@ export default function FlashcardsView({
             ) : (
               <>
                 <Sparkles size={14} />
-                <span>Tạo thêm từ PDF</span>
+                <span>{hasSeedInScope ? 'Tạo lại thẻ chuẩn AI' : 'Tạo thêm từ PDF'}</span>
               </>
             )}
           </button>
@@ -522,8 +546,8 @@ export default function FlashcardsView({
           >
             <option value="ALL">Tất cả loại</option>
             <option value="DEFINITION">Định nghĩa</option>
-            <option value="FORMULA">Công thức & Quy luật</option>
-            <option value="INTUITION">Cơ chế & Trực giác</option>
+            <option value="FORMULA">Công thức và Quy luật</option>
+            <option value="INTUITION">Cơ chế và Trực giác</option>
             <option value="PITFALL">Điểm dễ nhầm</option>
             <option value="APPLICATION">Ứng dụng thực tế</option>
           </select>
@@ -597,61 +621,72 @@ export default function FlashcardsView({
                 </div>
 
                 <div className="fc-sheet-question">
-                  <CardMarkdown>{card.front_title}</CardMarkdown>
+                  <CardMarkdown>{cleanText(card.front_title)}</CardMarkdown>
                 </div>
 
                 <div className="card-explanation-box">
-                  <span className="sheet-section-kicker">Nội dung & Định nghĩa trọng tâm</span>
-                  <div className="card-desc-text"><CardMarkdown>{card.back_definition}</CardMarkdown></div>
+                  <span className="sheet-section-kicker">Nội dung trọng tâm</span>
+                  <div className="card-desc-text"><CardMarkdown>{cleanText(card.back_definition)}</CardMarkdown></div>
                 </div>
 
-                {(card.analogy || card.pitfall) && (
+                {((card.analogy && !isRedundantAnalogy(card)) || card.pitfall) && (
                   <div className="card-insights-grid">
-                    {card.analogy && (
+                    {card.analogy && !isRedundantAnalogy(card) && (
                       <div className="insight-box analogy-box">
                         <div className="insight-header">
                           <Lightbulb size={14} className="text-amber-400" />
-                          <span className="insight-label">Ví dụ / Liên hệ thực tế</span>
+                          <span className="insight-label">Ví dụ thực tế</span>
                         </div>
-                        <div className="insight-text"><CardMarkdown>{card.analogy}</CardMarkdown></div>
+                        <div className="insight-text"><CardMarkdown>{cleanText(card.analogy)}</CardMarkdown></div>
                       </div>
                     )}
                     {card.pitfall && (
                       <div className="insight-box pitfall-box">
                         <div className="insight-header">
                           <ShieldAlert size={14} className="text-rose-400" />
-                          <span className="insight-label">Lưu ý / Điểm dễ nhầm</span>
+                          <span className="insight-label">Lưu ý dễ nhầm</span>
                         </div>
-                        <div className="insight-text"><CardMarkdown>{card.pitfall}</CardMarkdown></div>
+                        <div className="insight-text"><CardMarkdown>{cleanText(card.pitfall)}</CardMarkdown></div>
                       </div>
                     )}
                   </div>
                 )}
 
-                {card.source_excerpt && (
+                {card.source_excerpt && expandedExcerpts[card.id] && (
                   <div className="card-source-excerpt-box">
-                    <span className="sheet-section-kicker">Trích đoạn từ giáo trình</span>
+                    <span className="sheet-section-kicker">Trích đoạn nguyên văn từ giáo trình</span>
                     <p>“{card.source_excerpt}”</p>
                   </div>
                 )}
 
                 <div className="fc-sheet-footer">
-                  {card.source_document_id ? (
-                    <button
-                      type="button"
-                      className="citation-link-btn"
-                      onClick={() => setPdfCitationTarget({
-                        document_id: card.source_document_id,
-                        filename: card.source_filename || 'Giáo trình.pdf',
-                        page: card.source_page
-                      })}
-                    >
-                      <FileText size={12} />
-                      <span>Nguồn: {card.source_filename || 'Tài liệu'}{card.source_page != null ? ` · trang ${card.source_page}` : ''}</span>
-                    </button>
-                  ) : (
-                    <span className="text-muted" style={{ fontSize: '0.75rem' }}>Kiến thức trong học phần</span>
-                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    {card.source_document_id ? (
+                      <button
+                        type="button"
+                        className="citation-link-btn"
+                        onClick={() => setPdfCitationTarget({
+                          document_id: card.source_document_id,
+                          filename: card.source_filename || 'Giáo trình.pdf',
+                          page: card.source_page
+                        })}
+                      >
+                        <FileText size={12} />
+                        <span>Nguồn: {card.source_filename || 'Tài liệu'}{card.source_page != null ? ` · trang ${card.source_page}` : ''}</span>
+                      </button>
+                    ) : (
+                      <span className="text-muted" style={{ fontSize: '0.75rem' }}>Kiến thức trong học phần</span>
+                    )}
+                    {card.source_excerpt && (
+                      <button
+                        type="button"
+                        className="citation-link-btn excerpt-toggle-btn"
+                        onClick={() => toggleExcerpt(card.id)}
+                      >
+                        <span>{expandedExcerpts[card.id] ? 'Ẩn trích đoạn gốc' : 'Xem trích đoạn gốc'}</span>
+                      </button>
+                    )}
+                  </div>
 
                   {onNavigateToTab && onSelectConcept && (
                     <button
@@ -699,7 +734,7 @@ export default function FlashcardsView({
 
                 <div className="card-body-center">
                   <span className="card-concept-sub">{currentCard.concept_name}</span>
-                  <div className="card-front-title" role="heading" aria-level="2"><CardMarkdown>{currentCard.front_title}</CardMarkdown></div>
+                  <div className="card-front-title" role="heading" aria-level="2"><CardMarkdown>{cleanText(currentCard.front_title)}</CardMarkdown></div>
                 </div>
 
                 <div className="card-footer-info">
@@ -740,19 +775,19 @@ export default function FlashcardsView({
 
                   {/* Core Lecture Explanation Box */}
                   <div className="card-explanation-box">
-                    <div className="card-desc-text"><CardMarkdown>{currentCard.back_definition}</CardMarkdown></div>
+                    <div className="card-desc-text"><CardMarkdown>{cleanText(currentCard.back_definition)}</CardMarkdown></div>
                   </div>
 
                   {/* Always-visible Example & Pitfall Callouts */}
-                  {(currentCard.analogy || currentCard.pitfall) && (
+                  {((currentCard.analogy && !isRedundantAnalogy(currentCard)) || currentCard.pitfall) && (
                     <div className="card-insights-grid">
-                      {currentCard.analogy && (
+                      {currentCard.analogy && !isRedundantAnalogy(currentCard) && (
                         <div className="insight-box analogy-box">
                           <div className="insight-header">
                             <Lightbulb size={14} className="text-amber-400" />
-                            <span className="insight-label">Ví dụ / Liên hệ thực tế</span>
+                            <span className="insight-label">Ví dụ thực tế</span>
                           </div>
-                          <div className="insight-text"><CardMarkdown>{currentCard.analogy}</CardMarkdown></div>
+                          <div className="insight-text"><CardMarkdown>{cleanText(currentCard.analogy)}</CardMarkdown></div>
                         </div>
                       )}
 
@@ -760,17 +795,17 @@ export default function FlashcardsView({
                         <div className="insight-box pitfall-box">
                           <div className="insight-header">
                             <ShieldAlert size={14} className="text-rose-400" />
-                            <span className="insight-label">Lưu ý / Điểm dễ nhầm</span>
+                            <span className="insight-label">Lưu ý dễ nhầm</span>
                           </div>
-                          <div className="insight-text"><CardMarkdown>{currentCard.pitfall}</CardMarkdown></div>
+                          <div className="insight-text"><CardMarkdown>{cleanText(currentCard.pitfall)}</CardMarkdown></div>
                         </div>
                       )}
                     </div>
                   )}
 
-                  {/* Direct PDF Lecture Excerpt */}
-                  {currentCard.source_excerpt && (
-                    <div className="card-source-excerpt-box">
+                  {/* Collapsible PDF Lecture Excerpt */}
+                  {currentCard.source_excerpt && expandedExcerpts[currentCard.id] && (
+                    <div className="card-source-excerpt-box" onClick={e => e.stopPropagation()}>
                       <span className="sheet-section-kicker">Trích đoạn nguyên văn từ giáo trình</span>
                       <p>“{currentCard.source_excerpt}”</p>
                     </div>
@@ -778,28 +813,39 @@ export default function FlashcardsView({
                 </div>
 
                 <div className="card-back-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', textAlign: 'left' }}>
-                  {currentCard.source_document_id ? (
-                    <button
-                      type="button"
-                      className="citation-link-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPdfCitationTarget({
-                          document_id: currentCard.source_document_id,
-                          filename: currentCard.source_filename || 'Giáo trình.pdf',
-                          page: currentCard.source_page
-                        });
-                      }}
-                      title="Mở trang giáo trình PDF gốc chứa nội dung này"
-                    >
-                      <FileText size={12} />
-                      <span>
-                        Nguồn: {currentCard.source_filename || 'Tài liệu'}{currentCard.source_page != null ? ` · trang ${currentCard.source_page}` : ''}
-                      </span>
-                    </button>
-                  ) : (
-                    <span>Kiến thức trong học phần</span>
-                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    {currentCard.source_document_id ? (
+                      <button
+                        type="button"
+                        className="citation-link-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPdfCitationTarget({
+                            document_id: currentCard.source_document_id,
+                            filename: currentCard.source_filename || 'Giáo trình.pdf',
+                            page: currentCard.source_page
+                          });
+                        }}
+                        title="Mở trang giáo trình PDF gốc chứa nội dung này"
+                      >
+                        <FileText size={12} />
+                        <span>
+                          Nguồn: {currentCard.source_filename || 'Tài liệu'}{currentCard.source_page != null ? ` · trang ${currentCard.source_page}` : ''}
+                        </span>
+                      </button>
+                    ) : (
+                      <span>Kiến thức trong học phần</span>
+                    )}
+                    {currentCard.source_excerpt && (
+                      <button
+                        type="button"
+                        className="citation-link-btn excerpt-toggle-btn"
+                        onClick={(e) => toggleExcerpt(currentCard.id, e)}
+                      >
+                        <span>{expandedExcerpts[currentCard.id] ? 'Ẩn trích đoạn gốc' : 'Xem trích đoạn gốc'}</span>
+                      </button>
+                    )}
+                  </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     {onNavigateToTab && onSelectConcept && (

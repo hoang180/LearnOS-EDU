@@ -394,13 +394,14 @@ export const apiClient = {
     return res.json();
   },
 
-  async generateAIFlashcards(courseId, conceptId = null, countPerConcept = 3) {
+  async generateAIFlashcards(courseId, conceptId = null, countPerConcept = 3, replaceSeeds = false) {
     const res = await apiFetch(`${API_BASE_URL}/courses/${courseId}/flashcards/generate-ai`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         concept_id: conceptId || null,
-        count_per_concept: countPerConcept
+        count_per_concept: countPerConcept,
+        replace_seeds: Boolean(replaceSeeds)
       })
     });
     if (!res.ok) {
@@ -791,7 +792,7 @@ export const apiClient = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || 'Không thể chạy chấm & phản biện 2 tác tử');
+      throw new Error(err.detail || 'Không thể chạy quy trình chấm phản biện 2 tác tử');
     }
     return res.json();
   },

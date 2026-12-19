@@ -133,11 +133,11 @@ export default function LectureStudio({
   const getVisualBadge = (type) => {
     switch (type) {
       case 'analogy':
-        return { label: 'Bản chất & Trực giác', class: 'badge-analogy', icon: Sparkles };
+        return { label: 'Bản chất và Trực giác', class: 'badge-analogy', icon: Sparkles };
       case 'formula':
-        return { label: 'Cơ chế & Nguyên lý', class: 'badge-formula', icon: Layers };
+        return { label: 'Cơ chế và Nguyên lý', class: 'badge-formula', icon: Layers };
       case 'example':
-        return { label: 'Ví dụ & Quy trình', class: 'badge-example', icon: ArrowRight };
+        return { label: 'Ví dụ và Quy trình', class: 'badge-example', icon: ArrowRight };
       case 'misconception':
         return { label: 'Lưu ý tránh nhầm', class: 'badge-misconception', icon: AlertTriangle };
       default:

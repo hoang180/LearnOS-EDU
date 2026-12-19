@@ -1431,23 +1431,26 @@ textarea:focus {
 .cover-features {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  max-width: 520px;
+  gap: 14px;
+  max-width: 560px;
 }
 .cover-feature-item {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 13px 14px;
-  border-radius: 12px;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 13px;
   background: rgb(255 255 255 / 11%);
-  border: 1px solid rgb(255 255 255 / 16%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%);
+  backdrop-filter: blur(8px);
 }
 .cover-feature-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: rgb(255 255 255 / 16%);
+  border: 1px solid rgb(255 255 255 / 18%);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1455,16 +1458,17 @@ textarea:focus {
 }
 .cover-feature-item strong {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.87rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: #ffffff;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 .cover-feature-item span {
   display: block;
-  font-size: 0.76rem;
-  color: rgb(255 255 255 / 80%);
-  line-height: 1.35;
+  font-size: 0.77rem;
+  color: rgb(255 255 255 / 84%);
+  line-height: 1.4;
 }
 
 .access-panel { display: grid; place-items: center; padding: 36px clamp(24px, 4vw, 64px); color: var(--ink); }

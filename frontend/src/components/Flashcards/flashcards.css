@@ -843,10 +843,10 @@
 .flashcards-container .mastery-pill { color: var(--accent-light); font: 620 0.75rem var(--font-sans); }
 .flashcards-container .click-to-flip { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.78rem; }
 .flashcards-container .card-badge-answer { padding: 4px 9px; border-radius: 6px; font-size: 0.68rem; letter-spacing: 0.06em; background: var(--tint); color: var(--accent-light); border: 1px solid rgba(121, 225, 215, 0.3); }
-.flashcards-container .card-back-content { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px 0 14px; }
-.flashcards-container .card-back-concept { color: var(--accent-light); font-size: 0.82rem; font-weight: 650; margin: 0; }
-.flashcards-container .card-explanation-box { padding: 14px 16px; border: 1px solid var(--line); background: var(--paper); border-radius: 10px; }
-.flashcards-container .card-desc-text { color: var(--ink); font-size: 0.94rem; line-height: 1.62; overflow-wrap: anywhere; }
+.flashcards-container .card-back-content { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 14px 0 12px; }
+.flashcards-container .card-back-concept { color: var(--accent-light); font-size: 0.85rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+.flashcards-container .card-explanation-box { padding: 16px 18px; border: 1px solid var(--line); background: var(--paper); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.flashcards-container .card-desc-text { color: var(--ink); font-size: 0.96rem; line-height: 1.65; overflow-wrap: anywhere; }
 .flashcards-container .card-desc-text p { color: inherit; margin: 0; }
 .flashcards-container .card-desc-text p + p,
 .flashcards-container .insight-text p + p { margin-top: 8px; }
@@ -856,9 +856,19 @@
 .flashcards-container .insight-text ol { padding-left: 18px; margin-top: 6px; }
 .flashcards-container .card-desc-text li + li { margin-top: 4px; }
 .flashcards-container .card-desc-text .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
-.flashcards-container .insight-box { padding: 11px 13px; border-radius: 9px; }
-.flashcards-container .insight-text { line-height: 1.5; font-size: 0.82rem; color: var(--muted); }
+.flashcards-container .insight-box { padding: 12px 14px; border-radius: 10px; }
+.flashcards-container .insight-text { line-height: 1.55; font-size: 0.83rem; color: var(--muted); }
 .flashcards-container .insight-text p { margin: 0; color: inherit; }
+
+.excerpt-toggle-btn {
+  background: transparent;
+  border-style: dashed;
+  color: var(--muted);
+}
+.excerpt-toggle-btn:hover {
+  color: var(--accent-light);
+  border-color: var(--accent);
+}
 
 .card-source-excerpt-box {
   background: var(--navy);

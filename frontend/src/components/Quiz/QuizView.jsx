@@ -361,7 +361,7 @@ export default function QuizView({
                   disabled={selectedOption === null || isSubmitting}
                   onClick={handleSubmitAnswer}
                 >
-                  {isSubmitting ? 'Đang chấm điểm BKT...' : 'Nộp bài & Kiểm tra'}
+                  {isSubmitting ? 'Đang chấm điểm BKT...' : 'Nộp bài và Kiểm tra'}
                 </button>
               ) : (
                 <button 
@@ -372,7 +372,7 @@ export default function QuizView({
                   {loadingNextCat ? (
                     <>
                       <BrainCircuit size={16} className="spin-icon" />
-                      <span>CAT đang phân tích & chọn câu hỏi thích hợp...</span>
+                      <span>CAT đang phân tích và chọn câu hỏi thích hợp...</span>
                     </>
                   ) : (
                     <>

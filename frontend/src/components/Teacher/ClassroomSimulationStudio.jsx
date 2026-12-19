@@ -111,9 +111,9 @@ export default function ClassroomSimulationStudio({
 
     setLessonDraft(
       prereqText +
-      `2. Định nghĩa & Cơ chế chuẩn: ${currentConcept.description || currentConcept.name}.\n` +
+      `2. Định nghĩa và Cơ chế chuẩn: ${currentConcept.description || currentConcept.name}.\n` +
       `3. Ví dụ minh họa từng bước: Giả sử một bài toán mẫu với tham số đầu vào cụ thể, theo dõi cách kết quả thay đổi ở bước 1 và bước 2.\n` +
-      `4. Lưu ý điều kiện biên & tránh nhầm lẫn: Chỉ rõ khi nào giả thiết của ${currentConcept.name} bị vi phạm để sinh viên không áp dụng máy móc.`
+      `4. Lưu ý điều kiện biên và tránh nhầm lẫn: Chỉ rõ khi nào giả thiết của ${currentConcept.name} bị vi phạm để sinh viên không áp dụng máy móc.`
     );
   };
 
@@ -192,7 +192,7 @@ export default function ClassroomSimulationStudio({
               onClick={() => setStudioMode('feedback')}
             >
               <ShieldCheck size={15} />
-              <span>Chấm & Phản biện 2 Tác tử (§ 3.1.2)</span>
+              <span>Chấm và Phản biện 2 Tác tử (§ 3.1.2)</span>
             </button>
           </div>
         </div>
@@ -258,7 +258,7 @@ export default function ClassroomSimulationStudio({
                 onClick={handlePrefillScaffoldedLesson}
               >
                 <Sparkles size={13} />
-                <span>Bản nháp có cầu nối tiên quyết, ví dụ & biên</span>
+                <span>Bản nháp có cầu nối tiên quyết, ví dụ và biên</span>
               </button>
             </div>
 
@@ -290,7 +290,7 @@ export default function ClassroomSimulationStudio({
               {isSimulating ? (
                 <>
                   <RefreshCw size={15} className="spin-icon" />
-                  <span>Đang mô phỏng 3 Persona & Supervisor… ({(simElapsedMs / 1000).toFixed(1)}s)</span>
+                  <span>Đang mô phỏng 3 Persona và Supervisor… ({(simElapsedMs / 1000).toFixed(1)}s)</span>
                 </>
               ) : (
                 <>
@@ -438,7 +438,7 @@ export default function ClassroomSimulationStudio({
           <form className="sim-config-card glass-panel" onSubmit={handleRunTwoAgentFeedback}>
             <div className="sim-card-head">
               <div>
-                <h3>Chấm Tự luận & Phản biện Nhận xét 2 Tác tử</h3>
+                <h3>Chấm Tự luận và Phản biện Nhận xét 2 Tác tử</h3>
                 <p>
                   Tác tử 1 chấm theo Rubric 4 trụ cột; Tác tử 2 (Critic) đối chiếu tài liệu PDF gốc để cắt bỏ khen sáo rỗng (over-praise) và tạo câu hỏi gợi mở giúp học viên tự sửa bài.
                 </p>
@@ -489,7 +489,7 @@ export default function ClassroomSimulationStudio({
               {isGrading ? (
                 <>
                   <RefreshCw size={15} className="spin-icon" />
-                  <span>Agent 1 chấm & Agent 2 phản biện… ({(gradeElapsedMs / 1000).toFixed(1)}s)</span>
+                  <span>Agent 1 chấm và Agent 2 phản biện… ({(gradeElapsedMs / 1000).toFixed(1)}s)</span>
                 </>
               ) : (
                 <>
@@ -514,7 +514,7 @@ export default function ClassroomSimulationStudio({
                 <section className="supervisor-card glass-panel">
                   <div className="sup-header">
                     <div>
-                      <span className="sup-kicker">TWO-AGENT FORMATIVE FEEDBACK · § 3.1.2 & § 5.2</span>
+                      <span className="sup-kicker">TWO-AGENT FORMATIVE FEEDBACK · § 3.1.2, § 5.2</span>
                       <h4>{feedbackResult.recommended_grade_band}</h4>
                     </div>
                     <div className="sup-score-pill font-mono">
@@ -528,8 +528,8 @@ export default function ClassroomSimulationStudio({
                     {[
                       ['Chính xác khái niệm', feedbackResult.rubric.conceptual_accuracy, 35],
                       ['Lập luận nhân quả', feedbackResult.rubric.causal_reasoning, 30],
-                      ['Ví dụ & Vận dụng', feedbackResult.rubric.practical_application, 20],
-                      ['Sáng rõ & Điều kiện biên', feedbackResult.rubric.clarity_and_boundaries, 15],
+                      ['Ví dụ và Vận dụng', feedbackResult.rubric.practical_application, 20],
+                      ['Sáng rõ và Điều kiện biên', feedbackResult.rubric.clarity_and_boundaries, 15],
                     ].map(([label, val, max]) => (
                       <div key={label} className="fb-rubric-item">
                         <div className="meter-label-row">
@@ -551,7 +551,7 @@ export default function ClassroomSimulationStudio({
                     </div>
                     <div className="audit-step critic-step">
                       <div className="audit-badge-row">
-                        <span className="audit-badge critic">AGENT 2 · CRITIC & VERIFIER</span>
+                        <span className="audit-badge critic">AGENT 2 · CRITIC VÀ VERIFIER</span>
                         {feedbackResult.overpraise_corrected ? (
                           <span className="badge badge-decay">Đã hiệu chỉnh chống khen quá đà</span>
                         ) : (

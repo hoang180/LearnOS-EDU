@@ -27,6 +27,53 @@ async def test_flashcard_generator_engine_heuristic():
 
 
 @pytest.mark.asyncio
+async def test_english_pdf_heuristic_flashcards_stay_clean_vietnamese():
+    """Bộ sinh dự phòng trên giáo trình tiếng Anh không được dán đoạn tiếng Anh thô lên mặt thẻ tiếng Việt."""
+    from types import SimpleNamespace
+    from app.services.tutor_sources import find_concept_passages
+
+    docs = [
+        SimpleNamespace(
+            id="doc-dsa",
+            filename="Cấu trúc dữ liệu.pdf",
+            status="completed",
+            extracted_text=(
+                "--- Trang 16 ---\n"
+                "§1.1 Introduction over 8.5 billion web pages on the Internet. Phone emergency services (9-1-1).\n"
+                "--- Trang 39 ---\n"
+                "List of Data Structures §1.7\n1. Introduction\n2. Array-based lists\n3. Linked lists\n5. Hash tables\n"
+                "--- Trang 86 ---\n"
+                "§3.3 Linked Lists consist of nodes connected by next pointers supporting fast insertion."
+            ),
+        )
+    ]
+    passages = find_concept_passages(
+        "Danh sách liên kết (Linked List)",
+        "Cấu trúc dữ liệu tuyến tính nối các nút bằng con trỏ.",
+        docs,
+        limit=3,
+    )
+    assert passages[0].page == 86
+
+    cards = await FlashcardGeneratorEngine.generate_flashcards(
+        concept_name="Danh sách liên kết (Linked List)",
+        concept_description="Cấu trúc dữ liệu tuyến tính nối các nút bằng con trỏ.",
+        course_title="Cấu trúc dữ liệu và Giải thuật",
+        count=4,
+        passages=passages,
+    )
+    assert len(cards) == 4
+    for card in cards:
+        assert " & " not in card["front_title"]
+        assert "8.5 billion web pages" not in card["back_definition"]
+        assert "Phone emergency services" not in card["back_definition"]
+        assert "Nội dung mở rộng tại" not in card["analogy"]
+        assert "Trích trực tiếp giáo trình" not in card["analogy"]
+        assert card["source_page"] != 39
+    assert cards[0]["source_page"] == 86
+
+
+@pytest.mark.asyncio
 async def test_flashcards_db_persistence_pdf_grounding_and_srs(clients):
     """Kiểm thử sinh thẻ bám sát trang PDF cụ thể (không cắt [:2500]), lưu DB và ôn tập SRS SM-2."""
     from app.core.database import AsyncSessionLocal

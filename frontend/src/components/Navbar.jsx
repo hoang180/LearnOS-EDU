@@ -8,12 +8,12 @@ import QuickSearchModal from './Common/QuickSearchModal';
 
 const studyGroups = [
   { label: 'Tổng quan', items: [['dashboard', 'Tổng quan khóa học', Compass], ['graph', 'Bản đồ tri thức', Network]] },
-  { label: 'Học & Luyện tập', items: [['tutor', 'Bài giảng & Gia sư', BookOpen], ['flashcards', 'Thẻ ghi nhớ', Layers], ['quiz', 'Luyện tập Quiz', ListChecks], ['exam', 'Thi thử tổng hợp', ClipboardCheck]] },
+  { label: 'Học tập và Ôn luyện', items: [['tutor', 'Bài giảng và Gia sư', BookOpen], ['flashcards', 'Thẻ ghi nhớ', Layers], ['quiz', 'Luyện tập Quiz', ListChecks], ['exam', 'Thi thử tổng hợp', ClipboardCheck]] },
   { label: 'Kết quả', items: [['timeline', 'Tiến trình học tập', ChartNoAxesCombined]] }
 ];
 const manageGroups = [
-  { label: 'Xây dựng khóa học', items: [['documents', 'Thư viện tài liệu', Library], ['studio', 'Bản đồ tri thức', Network], ['questions', 'Ngân hàng câu hỏi', FileText], ['simulation', 'Mô phỏng & Phản biện AI', BrainCircuit]] },
-  { label: 'Quản lý & phân tích', items: [['students', 'Học viên', Users], ['radar', 'Tiến độ lớp', ChartNoAxesCombined], ['settings', 'Cài đặt', SlidersHorizontal]] }
+  { label: 'Xây dựng khóa học', items: [['documents', 'Thư viện tài liệu', Library], ['studio', 'Bản đồ tri thức', Network], ['questions', 'Ngân hàng câu hỏi', FileText], ['simulation', 'Mô phỏng và Phản biện AI', BrainCircuit]] },
+  { label: 'Quản lý và Phân tích', items: [['students', 'Học viên', Users], ['radar', 'Tiến độ lớp', ChartNoAxesCombined], ['settings', 'Cài đặt', SlidersHorizontal]] }
 ];
 
 export default function Navbar({
@@ -69,7 +69,7 @@ export default function Navbar({
             </button>
           ))}</nav>
         </div>)}
-        {!teacher && <><p className="rail-caption secondary">Cá nhân & học thuật</p><nav aria-label="Hồ sơ cá nhân">
+        {!teacher && <><p className="rail-caption secondary">Cá nhân và Học thuật</p><nav aria-label="Hồ sơ cá nhân">
           <button title="Hồ sơ năng lực" onClick={() => navigate(onOpenPassport)}><FileCheck2 size={17} /><span>Hồ sơ năng lực</span></button>
           {onOpenResearch && <button title="Nền tảng nghiên cứu (arXiv:2503.11733)" onClick={() => navigate(onOpenResearch)}><BookMarked size={17} /><span>Nền tảng nghiên cứu</span></button>}
         </nav></>}

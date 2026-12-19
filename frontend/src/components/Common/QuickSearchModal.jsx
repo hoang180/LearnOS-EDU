@@ -22,8 +22,8 @@ function foldText(str) {
 
 const navTargets = [
   { id: 'dashboard', label: 'Tổng quan khóa học', desc: 'Lộ trình hôm nay và danh mục chủ đề', icon: Compass },
-  { id: 'tutor', label: 'Bài giảng & Gia sư AI', desc: 'Đọc tóm tắt giáo trình PDF, hỏi AI và Feynman', icon: BookOpen },
-  { id: 'flashcards', label: 'Thẻ ghi nhớ (Flashcards)', desc: 'Lật thẻ Active Recall & Sổ tay bài giảng', icon: Layers },
+  { id: 'tutor', label: 'Bài giảng và Gia sư AI', desc: 'Đọc tóm tắt giáo trình PDF, hỏi AI và tự giảng lại', icon: BookOpen },
+  { id: 'flashcards', label: 'Thẻ ghi nhớ (Flashcards)', desc: 'Lật thẻ Active Recall và Sổ tay bài giảng', icon: Layers },
   { id: 'quiz', label: 'Luyện tập Quiz', desc: 'Câu hỏi trắc nghiệm thích ứng theo năng lực', icon: ListChecks },
   { id: 'graph', label: 'Bản đồ tri thức', desc: 'Xem phụ thuộc tiên quyết và mô phỏng quên', icon: Network },
   { id: 'exam', label: 'Thi thử tổng hợp', desc: 'Đề thi bấm giờ và phân tích Radar kỹ năng', icon: ClipboardCheck },
@@ -115,7 +115,7 @@ export default function QuickSearchModal({
         <div className="quick-search-body">
           {matchedConcepts.length > 0 && (
             <div className="qs-section">
-              <div className="qs-section-title">Chủ đề & Khái niệm trong môn học ({matchedConcepts.length})</div>
+              <div className="qs-section-title">Chủ đề và Khái niệm trong môn học ({matchedConcepts.length})</div>
               <div className="qs-list">
                 {matchedConcepts.map((c) => {
                   const st = stateByConcept[c.id];

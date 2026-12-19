@@ -187,10 +187,10 @@ export default function TutorView({
   const mastery = currentState.effective_mastery || 0;
 
   // Determine active strategy
-  let strategyLabel = 'Trực giác & Ẩn dụ đời thường';
+  let strategyLabel = 'Trực giác và Ẩn dụ đời thường';
   let strategyBadgeClass = 'badge-decay';
   if (mastery >= 0.75) {
-    strategyLabel = 'Thử thách Biên & Phản biện';
+    strategyLabel = 'Thử thách Biên và Phản biện';
     strategyBadgeClass = 'badge-mastered';
   } else if (mastery >= 0.40) {
     strategyLabel = 'Vấn đáp dẫn dắt Socrates';
@@ -379,7 +379,7 @@ export default function TutorView({
       current_mastery: probeEvalResult.new_mastery,
       probe_question: probeEvalResult.followup_probe,
       administrator_plan:
-        'Administrator Agent chuyển sang câu hỏi truy vấn tầng tiếp theo dựa trên kết quả thẩm định vừa rồi của Judger & Critic.'
+        'Administrator Agent chuyển sang câu hỏi truy vấn tầng tiếp theo dựa trên kết quả thẩm định vừa rồi của Judger và Critic.'
     }));
     setProbeAnswer('');
     setProbeEvalResult(null);
@@ -673,8 +673,8 @@ export default function TutorView({
                       disabled={!probeAnswer.trim() || probeAnswer.trim().length < 3 || isEvaluatingProbe}
                     >
                       {isEvaluatingProbe
-                        ? `Judger & Critic đang thẩm định… (${(elapsedMs / 1000).toFixed(1)}s)`
-                        : 'Gửi câu trả lời & Cập nhật BKT'}
+                        ? `Judger và Critic đang thẩm định… (${(elapsedMs / 1000).toFixed(1)}s)`
+                        : 'Gửi câu trả lời và Cập nhật BKT'}
                     </button>
                   </div>
                 </div>
@@ -731,7 +731,7 @@ export default function TutorView({
               )}
 
               <div className="feedback-box strengths-box">
-                <h5 className="fb-title text-mastered">Nhận xét sư phạm & hướng dẫn điều chỉnh:</h5>
+                <h5 className="fb-title text-mastered">Nhận xét sư phạm và hướng dẫn điều chỉnh:</h5>
                 <p className="fb-text">{probeEvalResult.pedagogical_feedback}</p>
               </div>
 
@@ -813,7 +813,7 @@ export default function TutorView({
                   onClick={handleSubmitTeachBack}
                   disabled={!teachBackText.trim() || isGrading}
                 >
-                  {isGrading ? `Đang chấm điểm theo rubric… (${(elapsedMs / 1000).toFixed(1)}s)` : 'Nộp bài & Chấm điểm Feynman'}
+                  {isGrading ? `Đang chấm điểm theo rubric… (${(elapsedMs / 1000).toFixed(1)}s)` : 'Nộp bài và Chấm điểm Feynman'}
                 </button>
               </div>
               {feynmanError && <p className="tutor-chat-error" role="alert">{feynmanError}</p>}
@@ -857,7 +857,7 @@ export default function TutorView({
               {/* Rubric Criteria 4-Pillar Breakdown */}
               <div className="criteria-grid">
                 <div className="criteria-card">
-                  <span className="criteria-name">Intuition & Analogy (30đ)</span>
+                  <span className="criteria-name">Trực giác và Ẩn dụ (30đ)</span>
                   <span className="criteria-score font-mono">{gradingResult.rubric_scores?.intuition_score || 0} / 30</span>
                   <p className="criteria-desc">Sử dụng hình tượng, ẩn dụ trực quan dễ hiểu.</p>
                 </div>
@@ -869,7 +869,7 @@ export default function TutorView({
                 </div>
 
                 <div className="criteria-card">
-                  <span className="criteria-name">Clarity & Plain Language (20đ)</span>
+                  <span className="criteria-name">Mạch lạc và Dễ hiểu (20đ)</span>
                   <span className="criteria-score font-mono">{gradingResult.rubric_scores?.clarity_score || 0} / 20</span>
                   <p className="criteria-desc">Mạch lạc, tránh thuật ngữ hàn lâm khó hiểu.</p>
                 </div>
@@ -922,7 +922,7 @@ export default function TutorView({
                       <p>{gradingResult.agent_audit.generator_draft}</p>
                     </div>
                     <div className="agent-trace-card critic-card">
-                      <span className="agent-step-label font-mono">Agent 2 · Critic &amp; Grounding Verifier</span>
+                      <span className="agent-step-label font-mono">Agent 2 · Critic và Grounding Verifier</span>
                       <p>{gradingResult.agent_audit.critic_verification}</p>
                     </div>
                   </div>

@@ -442,7 +442,7 @@ export default function TeacherPortal({
 
     setIsExtracting(true);
     setExtractionLog([
-      '1. Khởi động AI Engine & Trình phân tích PDF...',
+      '1. Khởi động AI Engine và Trình phân tích PDF...',
       '2. Đọc ngữ cảnh văn bản từ tài liệu bài giảng đã nạp...',
       '3. Trích xuất danh sách Concepts chuẩn hóa Bloom Taxonomy...',
       '4. Phân tích quan hệ phụ thuộc tiên quyết (Prerequisites)...',
@@ -939,7 +939,7 @@ export default function TeacherPortal({
         <div className="portal-hero-content">
           <div className="portal-hero-text">
             <p className="workspace-kicker">Không gian giảng dạy</p>
-            <h1 className="portal-title">{{documents: 'Thư viện tài liệu', studio: 'Bản đồ tri thức', questions: 'Ngân hàng câu hỏi', simulation: 'Mô phỏng & Phản biện AI', students: 'Học viên', radar: 'Tiến độ lớp', settings: 'Cài đặt'}[activeTab]}</h1>
+            <h1 className="portal-title">{{documents: 'Thư viện tài liệu', studio: 'Bản đồ tri thức', questions: 'Ngân hàng câu hỏi', simulation: 'Mô phỏng và Phản biện AI', students: 'Học viên', radar: 'Tiến độ lớp', settings: 'Cài đặt'}[activeTab]}</h1>
           </div>
 
           <div className="portal-course-picker">
@@ -997,7 +997,7 @@ export default function TeacherPortal({
             className={`portal-tab-item ${activeTab === 'documents' ? 'active' : ''}`}
           >
             <BookOpen size={16} />
-            <span>Tài liệu & Trích xuất</span>
+            <span>Tài liệu và Trích xuất</span>
             {documents.length > 0 && (
               <span className="portal-tab-count">{documents.length}</span>
             )}
@@ -1019,7 +1019,7 @@ export default function TeacherPortal({
             className={`portal-tab-item ${activeTab === 'questions' ? 'active' : ''}`}
           >
             <Sparkles size={16} />
-            <span>Ngân hàng Quiz & AI Gen</span>
+            <span>Ngân hàng Quiz và AI</span>
           </button>
 
           <button
@@ -1027,7 +1027,7 @@ export default function TeacherPortal({
             className={`portal-tab-item ${activeTab === 'simulation' ? 'active' : ''}`}
           >
             <BrainCircuit size={16} />
-            <span>Mô phỏng & Phản biện AI</span>
+            <span>Mô phỏng và Phản biện AI</span>
           </button>
 
           <button
@@ -1035,7 +1035,7 @@ export default function TeacherPortal({
             className={`portal-tab-item ${activeTab === 'students' ? 'active' : ''}`}
           >
             <Users size={16} />
-            <span>Học Viên & Lớp Học</span>
+            <span>Học Viên và Lớp Học</span>
             <span className="portal-tab-count">{courseStudents.length}</span>
           </button>
 
@@ -1052,7 +1052,7 @@ export default function TeacherPortal({
             className={`portal-tab-item ${activeTab === 'settings' ? 'active' : ''}`}
           >
             <Zap size={16} />
-            <span>Cài Đặt & AI</span>
+            <span>Cài Đặt và AI</span>
           </button>
         </div>}
       </div>
@@ -1121,12 +1121,12 @@ export default function TeacherPortal({
                   {isUploading ? (
                     <>
                       <RefreshCw size={16} className="spin-icon" />
-                      <span>Đang xử lý & trích xuất văn bản...</span>
+                      <span>Đang xử lý và trích xuất văn bản...</span>
                     </>
                   ) : (
                     <>
                       <Upload size={16} />
-                      <span>Lưu & Nạp Vào Ngân Hàng Tri Thức</span>
+                      <span>Lưu và Nạp Vào Ngân Hàng Tri Thức</span>
                     </>
                   )}
                 </button>
@@ -1269,7 +1269,7 @@ export default function TeacherPortal({
                 >
                   <div style={{ fontSize: '0.82rem', color: 'var(--ink)', lineHeight: 1.45 }}>
                     {documents.length === 0
-                      ? `Môn học không còn file PDF nhưng vẫn còn ${graphData.nodes.length} khái niệm & dữ liệu học cũ bên phía học viên.`
+                      ? `Môn học không còn file PDF nhưng vẫn còn ${graphData.nodes.length} khái niệm và dữ liệu học cũ bên phía học viên.`
                       : `Môn học đang có ${graphData.nodes.length} khái niệm trên bản đồ tri thức.`}
                   </div>
                   <button
@@ -1280,7 +1280,7 @@ export default function TeacherPortal({
                     style={{ color: 'var(--gap)', borderColor: 'var(--gap-border)' }}
                   >
                     <Trash2 size={14} />
-                    <span>{isClearingCurriculum ? 'Đang dọn...' : 'Xóa khái niệm & dữ liệu học cũ'}</span>
+                    <span>{isClearingCurriculum ? 'Đang dọn...' : 'Xóa khái niệm và dữ liệu học cũ'}</span>
                   </button>
                 </div>
               )}
@@ -1930,7 +1930,7 @@ export default function TeacherPortal({
             <div>
               <h2 className="card-title">
                 <BarChart2 size={20} className="text-accent" />
-                <span>Classroom Knowledge Radar & Heatmap</span>
+                <span>Bản đồ Năng lực Lớp học (Radar Heatmap)</span>
               </h2>
               <p className="card-desc">
                 Quét toàn bộ học viên để phát hiện các lỗ hổng kiến thức tiên quyết và nguy cơ suy giảm trí nhớ Ebbinghaus.
@@ -2101,7 +2101,7 @@ export default function TeacherPortal({
               <div className="settings-icon-badge" style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.35)' }}>
                 <Trash2 size={24} style={{ color: 'var(--gap)' }} />
               </div>
-              <h2 className="settings-title">Quản Lý Dữ Liệu & Làm Sạch Hệ Thống</h2>
+              <h2 className="settings-title">Quản Lý Dữ Liệu và Làm Sạch Hệ Thống</h2>
               <p className="settings-desc">
                 Áp dụng cho mọi lớp, kể cả dữ liệu học thật.
               </p>
@@ -2883,7 +2883,7 @@ export default function TeacherPortal({
             <div className="dossier-section">
               <h4 className="dossier-section-title">
                 <BarChart2 size={16} className="text-accent" />
-                <span>Trạng Thái Năng Lực (BKT & Ebbinghaus Decay)</span>
+                <span>Trạng Thái Năng Lực (BKT và Ebbinghaus Decay)</span>
               </h4>
 
               {selectedStudentDossier.learner_states?.length === 0 ? (
@@ -2925,7 +2925,7 @@ export default function TeacherPortal({
             <div className="dossier-section">
               <h4 className="dossier-section-title">
                 <Clock size={16} className="text-accent" />
-                <span>Lịch Sử Đánh Giá & Bằng Chứng Học Tập Gần Đây</span>
+                <span>Lịch Sử Đánh Giá và Bằng Chứng Học Tập Gần Đây</span>
               </h4>
 
               {selectedStudentDossier.recent_evidences?.length === 0 ? (
@@ -2972,7 +2972,7 @@ export default function TeacherPortal({
                   required
                   value={newCourseTitle}
                   onChange={(e) => setNewCourseTitle(e.target.value)}
-                  placeholder="Ví dụ: Cấu Trúc Dữ Liệu & Giải Thuật"
+                  placeholder="Ví dụ: Cấu Trúc Dữ Liệu và Giải Thuật"
                   className="portal-input"
                 />
               </div>

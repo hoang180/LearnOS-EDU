@@ -47,7 +47,7 @@ export default function PortalAccess({ teacher = false, onSwitch, onSubmit }) {
           <span className="cover-line" />
           <h2>
             {teacher
-              ? 'Không gian giảng dạy & cố vấn AI'
+              ? 'Không gian giảng dạy và cố vấn AI'
               : 'Hệ thống học tập thích ứng thông minh'}
           </h2>
           <p>
@@ -66,7 +66,7 @@ export default function PortalAccess({ teacher = false, onSwitch, onSubmit }) {
           <div className="cover-feature-item">
             <div className="cover-feature-icon"><ListChecks size={16} /></div>
             <div>
-              <strong>Vấn đáp &amp; Kiểm tra</strong>
+              <strong>Vấn đáp và Kiểm tra</strong>
               <span>Chẩn đoán lỗ hổng tiên quyết</span>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function PortalAccess({ teacher = false, onSwitch, onSubmit }) {
             <div className="cover-feature-icon"><BrainCircuit size={16} /></div>
             <div>
               <strong>Trợ giảng đa tác tử</strong>
-              <span>Mô phỏng lớp &amp; phản biện bài làm</span>
+              <span>Mô phỏng lớp và phản biện</span>
             </div>
           </div>
         </div>
