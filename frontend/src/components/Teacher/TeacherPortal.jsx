@@ -123,7 +123,7 @@ export default function TeacherPortal({
   const [isChangingPass, setIsChangingPass] = useState(false);
 
   // AI Configuration state
-  const [aiConfig, setAiConfig] = useState({ is_configured: false, masked_key: '', model_name: 'gemini-2.0-flash' });
+  const [aiConfig, setAiConfig] = useState({ is_configured: false, masked_key: '', model_name: 'gemini-3.5-flash-lite' });
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [isSavingKey, setIsSavingKey] = useState(false);
   const [isTestingAI, setIsTestingAI] = useState(false);
@@ -451,9 +451,13 @@ export default function TeacherPortal({
 
     try {
       const res = await apiClient.extractKnowledgeGraph(currentCourseId);
+      const sourceNote = res.extraction_source === 'gemini'
+        ? `Nguồn AI: ${res.extraction_model}`
+        : `Chế độ dự phòng (${res.fallback_reason || 'chưa dùng được Gemini — xem thêm trong Cài đặt > Server Logs'})`;
       setExtractionLog(prev => [
         ...prev,
-        `✓ Hoàn tất! Đã trích xuất ${res.total_concepts} Concepts và ${res.total_prerequisites} quan hệ tiên quyết.`
+        `✓ Hoàn tất! Đã trích xuất ${res.total_concepts} Concepts và ${res.total_prerequisites} quan hệ tiên quyết.`,
+        `• ${sourceNote}`
       ]);
       if (onRefreshData) onRefreshData();
       loadStudioGraph();
@@ -2006,7 +2010,7 @@ export default function TeacherPortal({
                       : 'Chế độ Đánh giá Nội bộ (Chưa gắn Gemini API Key)'}
                   </div>
                   <div className="ai-status-sub">
-                    Model: <strong>{aiConfig.model_name || 'gemini-3.6-flash'}</strong> • Nạp qua biến môi trường backend <code>.env</code>
+                    Model: <strong>{aiConfig.model_name || 'gemini-3.5-flash-lite'}</strong> • Nạp qua biến môi trường backend <code>.env</code>
                   </div>
                 </div>
               </div>

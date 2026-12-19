@@ -14,5 +14,6 @@ backend/learnos.db
 *.db
 backend/uploads/*.pdf
 uploads/
+/*.pdf
 .vscode/
 .DS_Store

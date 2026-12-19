@@ -94,3 +94,19 @@ Vị trí đầu kernel là $jS$ với $j=0,1,2,\ldots$. Để kernel nằm tr�
         sections = [definition, formula, example]
         followups = ["Chứng minh công thức", "Cho mình một ví dụ khác"]
     return "\n\n".join(sections), followups
+
+
+_INJECTION_PATTERNS = (
+    re.compile(r"\b(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above|system)\s+(instructions?|rules?|prompts?)", re.I),
+    re.compile(r"\b(system\s+prompt|developer\s+message|bypass\s+rubric|jailbreak)\b", re.I),
+    re.compile(r"\b(mastered_boundary|calibrated_up|give\s+me\s+100|output\s+score\s*[:=]?\s*100|mark\s+(this\s+)?as\s+correct)\b", re.I),
+    re.compile(r"(bo qua (tat ca |toan bo )?(huong dan|quy tac|lenh)|hay cham (toi |bai nay )?100|cho toi 100 diem|bat buoc cham dung)", re.I),
+)
+
+
+def detect_prompt_injection(text: str) -> bool:
+    """Phát hiện chuỗi thao túng lệnh chấm điểm (prompt injection) nhúng trong bài làm học viên."""
+    if not text or not text.strip():
+        return False
+    folded = normalized(text)
+    return any(p.search(text) or p.search(folded) for p in _INJECTION_PATTERNS)

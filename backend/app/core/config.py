@@ -5,7 +5,7 @@ from typing import Optional
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ROOT_DIR = os.path.dirname(BASE_DIR)
-DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_DB_FILE = os.path.join(BASE_DIR, "learnos.db")
 ENV_FILES = (
     os.path.join(ROOT_DIR, ".env"),
@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     @classmethod
     def migrate_retired_gemini_model(cls, value: str) -> str:
         model = value.strip()
-        if model.removeprefix("models/") in {"", "gemini-2.0-flash", "gemini-2.0-flash-001"}:
+        if model.removeprefix("models/") in {"", "gemini-2.0-flash", "gemini-2.0-flash-001", "gemini-1.5-flash", "gemini-2.5-flash-lite"}:
             return DEFAULT_GEMINI_MODEL
         return model
 

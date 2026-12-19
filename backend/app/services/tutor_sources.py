@@ -34,10 +34,22 @@ very of to and in for with explain example formula please use used using
 """.split())
 
 _PAGE_MARKER = re.compile(r"(?m)^--- Trang (\d+) ---[ \t]*\r?\n?")
+_TOC_DOTS_RE = re.compile(r"(?:\.\s*){4,}\d+")
 _VI_DIACRITIC_RE = re.compile(
     r"[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]",
     re.IGNORECASE,
 )
+
+def _is_toc_or_boilerplate_chunk(excerpt: str) -> bool:
+    """Nhận diện trang mục lục dấu chấm kéo dài hoặc trang thông tin xuất bản để tránh trích dẫn nhầm."""
+    if len(_TOC_DOTS_RE.findall(excerpt)) >= 2:
+        return True
+    low = excerpt.lower()
+    if any(m in low for m in ("library of congress", "cataloging-in-publication", "all rights reserved")):
+        return True
+    if low.startswith("mục lục") or "mục lục trang" in low[:80]:
+        return True
+    return False
 
 _EXPANSION_CACHE_MAX = 512
 _EXPANSION_CACHE: OrderedDict[tuple[str, str], list[str]] = OrderedDict()
@@ -162,7 +174,7 @@ def _detect_expansion_direction(texts: Sequence[str], documents: Iterable) -> st
         return None
     query_has_vi = bool(_VI_DIACRITIC_RE.search(query_text))
 
-    if docs_vi_ratio < 0.008:
+    if docs_vi_ratio < 0.008 and query_has_vi:
         return "English"
     if docs_vi_ratio >= 0.02 and not query_has_vi:
         return "Vietnamese"
@@ -184,12 +196,13 @@ async def expand_cross_lingual_terms(texts: Sequence[str], target_lang: str) -> 
         _EXPANSION_CACHE.move_to_end(cache_key)
         return list(_EXPANSION_CACHE[cache_key])
 
-    from google import genai
-    from google.genai import errors, types
+    from google.genai import types
+    from app.services.gemini import generate_content
 
     prompt = (
-        f"Extract 6 to 10 concise {target_lang} academic search keywords and short technical phrases "
-        "most likely to appear verbatim in textbook or lecture slides for this learning query/topic. "
+        f"Extract 6 to 10 specific {target_lang} academic concepts, named entities, and 2-3 word technical "
+        "phrases most likely to appear verbatim in textbook or lecture slides for this exact query. "
+        "Avoid generic standalone filler words (such as 'system', 'method', 'process', 'mechanism', 'approach', 'policy'). "
         "Include canonical singular/base forms and standard abbreviations if widely used.\n"
         "Input:\n" + "\n".join(f"- {item}" for item in clean_texts)
     )
@@ -199,19 +212,14 @@ async def expand_cross_lingual_terms(texts: Sequence[str], target_lang: str) -> 
         max_output_tokens=256,
         temperature=0.0,
     )
-    fallback_model = "gemini-3.5-flash-lite"
     try:
-        async with asyncio.timeout(8), genai.Client(api_key=settings.GEMINI_API_KEY).aio as client:
-            try:
-                response = await client.models.generate_content(
-                    model=settings.GEMINI_MODEL, contents=prompt, config=config
-                )
-            except errors.APIError as exc:
-                if exc.code not in {429, 500, 502, 503, 504} or settings.GEMINI_MODEL.removeprefix("models/") == fallback_model:
-                    raise
-                response = await client.models.generate_content(
-                    model=fallback_model, contents=prompt, config=config
-                )
+        # Ưu tiên model nhẹ để mở rộng từ khóa song ngữ nhanh (<1.5s), tự fallback khi gặp 503/timeout
+        response = await generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=prompt,
+            config=config,
+            timeout_seconds=10.0,
+        )
         parsed = _CrossLingualTerms.model_validate_json(response.text or "")
         terms = [t.strip()[:80] for t in parsed.terms if t and t.strip()][:12]
     except Exception as exc:
@@ -242,32 +250,108 @@ def _find_tutor_passages_internal(
 
     chunks = []
     frequencies: Counter[str] = Counter()
+    total_chunks = 0
     for passage, excerpt_terms, excerpt_norm in _iter_course_chunks(
         documents, step=115, window=135, max_chars=1500
     ):
+        total_chunks += 1
         matches = needles & excerpt_terms
         phrase_hits = sum(1 for ph in extra_phrases if f" {ph} " in f" {excerpt_norm} ")
         if matches or phrase_hits:
             frequencies.update(matches)
-            chunks.append((matches, phrase_hits, passage))
+            chunks.append((matches, phrase_hits, _is_toc_or_boilerplate_chunk(passage.excerpt), passage))
+
+    from app.services.tutor_groundwork import is_tutor_followup
+
+    import math
+
+    q_norm = normalized(question)
+    is_meta_or_followup = is_tutor_followup(question) or "khai niem nay" in q_norm or len(query) <= 1
+
+    q_has_vi = bool(_VI_DIACRITIC_RE.search(question))
+    q_ex_words = [
+        t
+        for t in re.findall(r"[^\W\d_]{2,}|\d+", question.lower())
+        if normalized(t) not in _STOP_WORDS
+    ]
+    q_ex_set = set(q_ex_words)
+    q_bi = {(q_ex_words[i], q_ex_words[i + 1]) for i in range(len(q_ex_words) - 1)}
+    q_norm_words = [normalized(t) for t in q_ex_words]
+    q_bi_norm = {(q_norm_words[i], q_norm_words[i + 1]) for i in range(len(q_norm_words) - 1)}
+    q_idf_sum = max(
+        1e-6,
+        sum(math.log((total_chunks + 1) / (frequencies.get(h, 0) + 0.5)) for h in query),
+    ) if total_chunks >= 8 and query else 1.0
+    extra_idf_sum = max(
+        1e-6,
+        sum(math.log((total_chunks + 1) / (frequencies.get(h, 0) + 0.5)) for h in extra_set),
+    ) if total_chunks >= 8 and extra_set else 1.0
 
     scores = []
-    for matches, phrase_hits, passage in chunks:
+    for matches, phrase_hits, is_toc, passage in chunks:
         query_hits = matches & query
         topic_hits = matches & topic
         history_hits = matches & previous
         expanded_hits = matches & extra_set
-        strong_expanded = (
-            phrase_hits > 0
-            or len(expanded_hits) >= 2
-            or any(len(term) >= 5 for term in expanded_hits)
-        )
-        if (
-            len(query_hits) < min(2, len(query) or 1)
-            and len(topic_hits) < min(2, len(topic) or 1)
-            and len(history_hits) < min(2, len(previous) or 1)
-            and not strong_expanded
-        ):
+        if total_chunks < 8:
+            strong_expanded = (
+                phrase_hits > 0
+                or len(expanded_hits) >= 2
+                or any(len(term) >= 5 for term in expanded_hits)
+            )
+        else:
+            expanded_idf_cov = (
+                sum(math.log((total_chunks + 1) / (frequencies.get(h, 0) + 0.5)) for h in expanded_hits)
+                / extra_idf_sum
+            ) if expanded_hits else 0.0
+            has_rare_expanded = any(
+                len(term) >= 5 and frequencies.get(term, 0) <= max(6, int(0.15 * total_chunks))
+                for term in expanded_hits
+            )
+            strong_expanded = (
+                phrase_hits > 0
+                or (len(expanded_hits) >= 2 and (expanded_idf_cov >= 0.25 or has_rare_expanded))
+            )
+        # Chỉ dùng history/topic khi câu hỏi là lượt nối tiếp ngắn hoặc hỏi chung "khái niệm này";
+        # câu hỏi ngoài phạm vi tài liệu (0 từ khóa trùng query & expanded) phải bị lọc để tránh trích dẫn bừa.
+        if is_meta_or_followup:
+            passes = (
+                len(query_hits) >= min(2, len(query) or 1)
+                or len(history_hits) >= min(2, len(previous) or 1)
+                or len(topic_hits) >= min(2, len(topic) or 1)
+                or strong_expanded
+            )
+        else:
+            passes = (
+                len(query_hits) >= min(2, len(query) or 1)
+                or strong_expanded
+            )
+            if passes and not strong_expanded and total_chunks >= 8 and len(query) >= 5:
+                c_ex_words = [
+                    t
+                    for t in re.findall(r"[^\W\d_]{2,}|\d+", passage.excerpt.lower())
+                    if normalized(t) not in _STOP_WORDS
+                ]
+                c_ex_set = set(c_ex_words)
+                c_has_vi = bool(_VI_DIACRITIC_RE.search(passage.excerpt))
+                c_bi = {(c_ex_words[i], c_ex_words[i + 1]) for i in range(len(c_ex_words) - 1)}
+                bi_ex = len(q_bi & c_bi)
+                idf_cov = sum(math.log((total_chunks + 1) / (frequencies.get(h, 0) + 0.5)) for h in query_hits) / q_idf_sum
+                if q_has_vi and c_has_vi:
+                    ex_hits = q_ex_set & c_ex_set
+                    passes = (idf_cov >= 0.38) and (
+                        (bi_ex >= 1) or (len(ex_hits) >= max(3, (len(q_ex_set) + 1) // 2))
+                    )
+                else:
+                    c_norm_words = [normalized(t) for t in c_ex_words]
+                    c_bi_norm = {(c_norm_words[i], c_norm_words[i + 1]) for i in range(len(c_norm_words) - 1)}
+                    ex_hits = q_ex_set & c_ex_set
+                    rare_anchor = any(
+                        len(h) >= 6 and frequencies.get(normalized(h), 0) <= max(3, int(0.08 * total_chunks))
+                        for h in ex_hits
+                    )
+                    passes = (bi_ex >= 1) or bool(q_bi_norm & c_bi_norm) or (idf_cov >= 0.42) or rare_anchor
+        if not passes:
             continue
         score = sum(
             (
@@ -278,6 +362,8 @@ def _find_tutor_passages_internal(
             ) / (frequencies[term] ** 0.5)
             for term in matches
         ) + (4.5 * phrase_hits)
+        if is_toc:
+            score *= 0.12
         scores.append((score, passage))
 
     return _dedupe_ranked(scores, 3)
@@ -303,13 +389,21 @@ async def find_tutor_passages_async(
     documents: Sequence,
 ) -> list[TutorPassage]:
     """Tra cứu trích đoạn cho Gia sư, tự mở rộng từ khóa song ngữ khi tài liệu lệch ngôn ngữ."""
+    from app.services.tutor_groundwork import is_tutor_followup
+
     docs = list(documents or [])
     direct = await asyncio.to_thread(
         _find_tutor_passages_internal, concept_name, question, previous_question, docs
     )
-    texts = [question, previous_question, concept_name]
-    direction = _detect_expansion_direction(texts, docs)
-    query_has_vi = bool(_VI_DIACRITIC_RE.search(f"{question} {concept_name}"))
+    q_norm = normalized(question)
+    is_followup = is_tutor_followup(question) or "khai niem nay" in q_norm or len(_terms(question)) <= 1
+    expand_texts = (
+        [question, previous_question, concept_name]
+        if is_followup
+        else [question]
+    )
+    direction = _detect_expansion_direction(expand_texts, docs)
+    query_has_vi = bool(_VI_DIACRITIC_RE.search(" ".join(t for t in expand_texts if t)))
     should_expand = (
         direction is not None
         and settings.GEMINI_API_KEY
@@ -318,7 +412,7 @@ async def find_tutor_passages_async(
     if not should_expand:
         return direct
 
-    expanded = await expand_cross_lingual_terms(texts, direction)
+    expanded = await expand_cross_lingual_terms(expand_texts, direction)
     if not expanded:
         return direct
     return await asyncio.to_thread(
@@ -372,6 +466,8 @@ def _find_concept_passages_with_stats(
             / (frequencies[term] ** 0.5)
             for term in matches
         ) + (4.5 * phrase_hits)
+        if _is_toc_or_boilerplate_chunk(passage.excerpt):
+            score *= 0.12
         scores.append((score, passage))
 
     return _dedupe_ranked(scores, limit), len(chunks)

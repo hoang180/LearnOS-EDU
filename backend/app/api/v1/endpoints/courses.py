@@ -363,7 +363,7 @@ async def extract_knowledge_graph(
         combined_text = f"Course: {course.title}. Description: {course.description}"
 
     # Trích xuất bằng KnowledgeGraphEngine
-    concepts_extracted, prereqs_extracted, topo_order = await KnowledgeGraphEngine.extract_from_text(
+    concepts_extracted, prereqs_extracted, topo_order, extract_meta = await KnowledgeGraphEngine.extract_from_text_with_meta(
         combined_text, course_title=course.title
     )
 
@@ -440,7 +440,10 @@ async def extract_knowledge_graph(
         "course_id": course_id,
         "total_concepts": len(concepts_extracted),
         "total_prerequisites": len(prereqs_extracted),
-        "topological_order": topo_order
+        "topological_order": topo_order,
+        "extraction_source": extract_meta["source"],
+        "extraction_model": extract_meta["model"],
+        "fallback_reason": extract_meta.get("fallback_reason"),
     }
 
 

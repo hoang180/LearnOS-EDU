@@ -534,3 +534,114 @@ async def test_cross_lingual_vietnamese_pdf_with_english_query_and_fail_open(mon
         documents=docs,
     )
     assert safe_hits == []
+
+
+def test_out_of_scope_syllable_collision_and_single_token_rejected():
+    """Không gán nhầm trích dẫn khi chỉ trùng âm tiết đơn khác dấu hoặc trùng đúng 1 từ khóa."""
+    from types import SimpleNamespace
+    from app.services.tutor_sources import find_tutor_passages
+
+    history_pages = "\n".join(
+        f"--- Trang {i} ---\n"
+        "Đảng lãnh đạo phong trào đấu tranh tại các hầm mỏ, đồn điền Phú Riềng; "
+        "xây dựng lực lượng cách mạng mang tính quần chúng rộng rãi và nghệ thuật chỉ đạo linh hoạt."
+        for i in range(1, 12)
+    )
+    docs = [
+        SimpleNamespace(
+            id="doc-lsd",
+            filename="lich_su.pdf",
+            status="completed",
+            extracted_text=history_pages,
+        )
+    ]
+
+    assert (
+        find_tutor_passages(
+            concept_name="Lịch sử Đảng",
+            question="Cách tính đạo hàm riêng trong mạng nơ-ron tích chập CNN?",
+            previous_question="",
+            documents=docs,
+        )
+        == []
+    )
+
+    ml_pages = "\n".join(
+        f"--- Trang {i} ---\n"
+        "LLM inference optimizes KV cache memory bandwidth across transformer attention layers and GPU kernels."
+        for i in range(1, 12)
+    )
+    ml_docs = [
+        SimpleNamespace(
+            id="doc-llm",
+            filename="llm_inference.pdf",
+            status="completed",
+            extracted_text=ml_pages,
+        )
+    ]
+    assert (
+        find_tutor_passages(
+            concept_name="LLM Inference",
+            question="Hiệp định Giơnevơ năm 1954 quy định giới tuyến quân sự và attention?",
+            previous_question="",
+            documents=ml_docs,
+        )
+        == []
+    )
+
+
+@pytest.mark.asyncio
+async def test_english_oos_query_with_vi_concept_skips_expansion_and_single_word_leak(monkeypatch):
+    """Câu hỏi thuần Anh ngoài luồng trên PDF Anh không kích hoạt mở rộng theo tên chủ đề Việt, và không rò vì 1 từ chung."""
+    from types import SimpleNamespace
+    from google import genai
+    from app.core.config import settings
+    from app.services.tutor_sources import clear_expansion_cache, find_tutor_passages_async
+
+    clear_expansion_cache()
+    en_book = "\n".join(
+        f"--- Trang {i} ---\n"
+        "Balanced binary search trees maintain logarithmic height and support dynamic light weight balancing."
+        for i in range(1, 12)
+    )
+    docs = [SimpleNamespace(id="doc-dsa", filename="dsa.pdf", status="completed", extracted_text=en_book)]
+
+    called = 0
+
+    class TrapClient:
+        def __init__(self, **kwargs):
+            self.aio = self
+            self.models = SimpleNamespace(generate_content=self.generate_content)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def generate_content(self, **kwargs):
+            nonlocal called
+            called += 1
+            if called >= 1:
+                return SimpleNamespace(text='{"terms": ["photosynthesis", "chloroplast", "light", "thylakoid"]}')
+            return SimpleNamespace(text='{"terms": []}')
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(genai, "Client", TrapClient)
+
+    en_oos = await find_tutor_passages_async(
+        concept_name="Cấu trúc dữ liệu",
+        question="Explain Kubernetes pod autoscaling HPA thresholds in production.",
+        previous_question="",
+        documents=docs,
+    )
+    assert en_oos == []
+    assert called == 0
+
+    vi_oos_single_word_hit = await find_tutor_passages_async(
+        concept_name="Cấu trúc dữ liệu",
+        question="Cơ chế quang hợp pha sáng trong lục lạp diễn ra thế nào?",
+        previous_question="",
+        documents=docs,
+    )
+    assert vi_oos_single_word_hit == []

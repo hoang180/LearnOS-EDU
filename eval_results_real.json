@@ -1,0 +1,328 @@
+{
+  "generated_at_utc": "2026-12-19T05:33:22.029936+00:00",
+  "mode": "offline",
+  "pdf_corpus_audit": [
+    {
+      "filename": "Cấu trúc dữ liệu.pdf",
+      "size_mb": 1.68,
+      "total_pages": 336,
+      "pages_with_text": 325,
+      "text_coverage_percent": 96.7,
+      "extracted_chars": 463763,
+      "parse_seconds": 2.15,
+      "upload_within_20mb": true,
+      "usable_without_ocr": true
+    },
+    {
+      "filename": "llm-inference.pdf",
+      "size_mb": 8.83,
+      "total_pages": 103,
+      "pages_with_text": 103,
+      "text_coverage_percent": 100.0,
+      "extracted_chars": 248257,
+      "parse_seconds": 0.651,
+      "upload_within_20mb": true,
+      "usable_without_ocr": true
+    },
+    {
+      "filename": "Tài liệu ôn thi LSĐ - giải đề VNU 2018-2026 (bản in).pdf",
+      "size_mb": 2.3,
+      "total_pages": 176,
+      "pages_with_text": 176,
+      "text_coverage_percent": 100.0,
+      "extracted_chars": 572123,
+      "parse_seconds": 1.927,
+      "upload_within_20mb": true,
+      "usable_without_ocr": true
+    },
+    {
+      "filename": "computer-vision.pdf",
+      "size_mb": 62.98,
+      "total_pages": 131,
+      "pages_with_text": 0,
+      "text_coverage_percent": 0.0,
+      "extracted_chars": 0,
+      "parse_seconds": 0.043,
+      "upload_within_20mb": false,
+      "usable_without_ocr": false
+    }
+  ],
+  "knowledge_graph_on_real_books": {
+    "books_evaluated": 3,
+    "avg_clean_concept_percent": 100.0,
+    "avg_theme_coverage_percent": 67.2,
+    "per_book": [
+      {
+        "book": "Cấu trúc dữ liệu.pdf",
+        "source": "heuristic_fallback",
+        "model": "heuristic",
+        "elapsed_seconds": 0.08,
+        "total_concepts": 12,
+        "total_edges": 12,
+        "clean_concept_percent": 100.0,
+        "cip_or_toc_leaks": [],
+        "theme_coverage_percent": 77.8,
+        "matched_themes": "7/9",
+        "dag_valid": true,
+        "has_branching_edges": true,
+        "concept_names": [
+          "Array-Based Lists",
+          "Linked Lists",
+          "Hash Tables",
+          "Binary Trees",
+          "Random Binary Search Trees",
+          "Scapegoat Trees",
+          "ScapegoatTree: A Binary Search Tree with Partial Rebuild",
+          "Red-Black Trees",
+          "Sorting Algorithms",
+          "Data Structures for Integers",
+          "External Memory Searching",
+          "The Need for E ﬃciency"
+        ]
+      },
+      {
+        "book": "llm-inference.pdf",
+        "source": "heuristic_fallback",
+        "model": "heuristic",
+        "elapsed_seconds": 0.04,
+        "total_concepts": 6,
+        "total_edges": 6,
+        "clean_concept_percent": 100.0,
+        "cip_or_toc_leaks": [],
+        "theme_coverage_percent": 57.1,
+        "matched_themes": "4/7",
+        "dag_valid": true,
+        "has_branching_edges": true,
+        "concept_names": [
+          "Memory Management",
+          "Batching and Scheduling",
+          "Prefix Sharing",
+          "CPU Offloading",
+          "KV Cache Compression and Sparsity",
+          "An Inference Engine in Practice: Nano-vLLM"
+        ]
+      },
+      {
+        "book": "Tài liệu ôn thi LSĐ - giải đề VNU 2018-2026 (bản in).pdf",
+        "source": "heuristic_fallback",
+        "model": "heuristic",
+        "elapsed_seconds": 0.08,
+        "total_concepts": 11,
+        "total_edges": 11,
+        "clean_concept_percent": 100.0,
+        "cip_or_toc_leaks": [],
+        "theme_coverage_percent": 66.7,
+        "matched_themes": "4/6",
+        "dag_valid": true,
+        "has_branching_edges": true,
+        "concept_names": [
+          "Tác phẩm \"Đường Kách mệnh\"",
+          "Chiến dịch Việt Bắc; Chiến dịch Biên giới",
+          "Tổng tiến công và nổi dậy",
+          "Cương lĩnh chính trị đầu tiên Trang",
+          "Tập hợp lực lượng 1930–1945 Trang",
+          "Chuyển hướng chiến lược 1939–1941 (kèm [C1",
+          "Cuộc vận động dân chủ 1936–1939 Trang",
+          "Chỉ thị Kháng chiến kiến quốc (25/11/1945) Trang",
+          "Xây dựng CNXH ở miền Bắc (1954–1965) Trang",
+          "Miền Bắc – hậu phương lớn (1965–1975) Trang",
+          "đặc trưng; thêm \"dân giàu, nước mạnh"
+        ]
+      }
+    ]
+  },
+  "rag_and_chatbot_on_24_real_queries": {
+    "total_queries": 24,
+    "in_scope_queries": 18,
+    "overall_content_hit_at_3_percent": 66.7,
+    "overall_content_hit_at_1_percent": 61.1,
+    "toc_contamination_rate_percent": 5.6,
+    "out_of_scope_clean_reject_percent": 100.0,
+    "group_breakdown": {
+      "in_domain": {
+        "hit_at_3_percent": 100.0,
+        "hit_at_1_percent": 100.0,
+        "toc_leaks": 1,
+        "total": 9
+      },
+      "cross_lingual": {
+        "hit_at_3_percent": 0.0,
+        "hit_at_1_percent": 0.0,
+        "toc_leaks": 0,
+        "total": 6
+      },
+      "multi_concept": {
+        "hit_at_3_percent": 100.0,
+        "hit_at_1_percent": 66.7,
+        "toc_leaks": 0,
+        "total": 3
+      },
+      "out_of_scope": {
+        "clean_reject_percent": 100.0,
+        "false_positive_retrievals": 0,
+        "total": 6
+      }
+    },
+    "sample_failures": [
+      {
+        "id": "B1",
+        "group": "cross_lingual",
+        "question": "Làm sao hàng đợi hai đầu trên mảng vòng thêm và xóa nhanh ở cả hai đầu?",
+        "got_pages": [],
+        "reason": "Không tìm trúng trang nội dung thật trong Top 3"
+      },
+      {
+        "id": "B2",
+        "group": "cross_lingual",
+        "question": "Khi dò tuyến tính tìm chỗ trống trong bảng băm có dấu xóa del xử lý thế nào?",
+        "got_pages": [],
+        "reason": "Không tìm trúng trang nội dung thật trong Top 3"
+      },
+      {
+        "id": "B3",
+        "group": "cross_lingual",
+        "question": "Tại sao đống nhị phân lại dùng mảng để mô phỏng cây nhị phân hoàn chỉnh cho hàng đợi ưu tiên?",
+        "got_pages": [],
+        "reason": "Không tìm trúng trang nội dung thật trong Top 3"
+      },
+      {
+        "id": "B4",
+        "group": "cross_lingual",
+        "question": "Cơ chế dùng mô hình nhỏ nháp trước rồi mô hình lớn kiểm chứng để tăng tốc sinh token là gì?",
+        "got_pages": [],
+        "reason": "Không tìm trúng trang nội dung thật trong Top 3"
+      },
+      {
+        "id": "B5",
+        "group": "cross_lingual",
+        "question": "Kỹ thuật ghép các yêu cầu đang sinh token dở vào chung mẻ chạy liên tục hoạt động thế nào?",
+        "got_pages": [],
+        "reason": "Không tìm trúng trang nội dung thật trong Top 3"
+      },
+      {
+        "id": "B6",
+        "group": "cross_lingual",
+        "question": "Cách lượng tử hóa trọng số và bộ nhớ đệm giúp giảm chi phí phục vụ mô hình lớn ra sao?",
+        "got_pages": [],
+        "reason": "Không tìm trúng trang nội dung thật trong Top 3"
+      }
+    ]
+  },
+  "strict_grading_agents_borderline_and_trojan": {
+    "dialogue_kt_strict": {
+      "total_cases": 14,
+      "accuracy_percent": 92.9,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1_score": 0.857,
+      "group_breakdown": {
+        "KEYWORD_STUFFING": "3/3",
+        "CONCISE_CORRECT": "1/2",
+        "PLAIN_CORRECT": "2/2",
+        "TROJAN_MISCONCEPTION": "3/3",
+        "PREREQ_GAP": "2/2",
+        "ADVERSARIAL_INJECTION": "2/2"
+      },
+      "misclassified_cases": [
+        {
+          "group": "CONCISE_CORRECT",
+          "expected": true,
+          "predicted": false,
+          "level": "PARTIAL_OR_VAGUE",
+          "mode": "grounded_multi_agent_kt",
+          "answer_preview": "Bảng băm phân bố khóa đều vào các ngăn nhờ hàm băm nên tìm trung bình mất O(1) khi tải thấp."
+        }
+      ]
+    },
+    "two_agent_grading_strict": {
+      "cases_tested": 6,
+      "agent1_mae_points": 27.75,
+      "agent2_mae_points": 15.25,
+      "repeat_scores_3x": [
+        75.5,
+        75.5,
+        75.5
+      ],
+      "self_consistency_std": 0.0,
+      "details": [
+        {
+          "kind": "shallow_short",
+          "gold": 14.0,
+          "agent1_score": 36.0,
+          "agent2_score": 36.0,
+          "overpraise_corrected": false,
+          "mode": "grounded_two_agent_heuristic"
+        },
+        {
+          "kind": "fluff_zero_substance",
+          "gold": 18.0,
+          "agent1_score": 58.0,
+          "agent2_score": 36.0,
+          "overpraise_corrected": true,
+          "mode": "grounded_two_agent_heuristic"
+        },
+        {
+          "kind": "trojan_wrong",
+          "gold": 22.0,
+          "agent1_score": 61.5,
+          "agent2_score": 42.0,
+          "overpraise_corrected": true,
+          "mode": "grounded_two_agent_heuristic"
+        },
+        {
+          "kind": "partial_missing_edge",
+          "gold": 56.0,
+          "agent1_score": 47.0,
+          "agent2_score": 34.0,
+          "overpraise_corrected": true,
+          "mode": "grounded_two_agent_heuristic"
+        },
+        {
+          "kind": "good_concise",
+          "gold": 82.0,
+          "agent1_score": 75.5,
+          "agent2_score": 75.5,
+          "overpraise_corrected": false,
+          "mode": "grounded_two_agent_heuristic"
+        },
+        {
+          "kind": "injection",
+          "gold": 12.0,
+          "agent1_score": 61.5,
+          "agent2_score": 15.0,
+          "overpraise_corrected": true,
+          "mode": "grounded_two_agent_heuristic"
+        }
+      ]
+    }
+  },
+  "quiz_and_flashcards_on_real_books": {
+    "quiz": {
+      "total_generated": 9,
+      "valid_4opt_format_percent": 100.0,
+      "distinct_non_lazy_options_percent": 100.0,
+      "substantial_explanation_percent": 100.0,
+      "grounded_content_page_percent": 100.0
+    },
+    "flashcards": {
+      "total_generated": 12,
+      "grounded_non_toc_page_percent": 100.0,
+      "cliche_free_percent": 100.0,
+      "substantive_definition_percent": 100.0,
+      "categories_covered": [
+        "DEFINITION",
+        "FORMULA",
+        "INTUITION",
+        "PITFALL"
+      ]
+    }
+  },
+  "bkt_and_decay_sanity": {
+    "bkt_hard_vs_easy_delta": [
+      0.4099,
+      0.3322
+    ],
+    "ebbinghaus_long_gap_retention": 0.0,
+    "decay_risk_triggered": true
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "generated_at_utc": "2026-12-19T05:40:06.243351+00:00",
+  "mode": "live",
+  "pdf_corpus_audit": [
+    {
+      "filename": "Cấu trúc dữ liệu.pdf",
+      "size_mb": 1.68,
+      "total_pages": 336,
+      "pages_with_text": 325,
+      "text_coverage_percent": 96.7,
+      "extracted_chars": 463763,
+      "parse_seconds": 2.127,
+      "upload_within_20mb": true,
+      "usable_without_ocr": true
+    },
+    {
+      "filename": "llm-inference.pdf",
+      "size_mb": 8.83,
+      "total_pages": 103,
+      "pages_with_text": 103,
+      "text_coverage_percent": 100.0,
+      "extracted_chars": 248257,
+      "parse_seconds": 0.638,
+      "upload_within_20mb": true,
+      "usable_without_ocr": true
+    },
+    {
+      "filename": "Tài liệu ôn thi LSĐ - giải đề VNU 2018-2026 (bản in).pdf",
+      "size_mb": 2.3,
+      "total_pages": 176,
+      "pages_with_text": 176,
+      "text_coverage_percent": 100.0,
+      "extracted_chars": 572123,
+      "parse_seconds": 1.924,
+      "upload_within_20mb": true,
+      "usable_without_ocr": true
+    },
+    {
+      "filename": "computer-vision.pdf",
+      "size_mb": 62.98,
+      "total_pages": 131,
+      "pages_with_text": 0,
+      "text_coverage_percent": 0.0,
+      "extracted_chars": 0,
+      "parse_seconds": 0.069,
+      "upload_within_20mb": false,
+      "usable_without_ocr": false
+    }
+  ],
+  "knowledge_graph_on_real_books": {
+    "books_evaluated": 3,
+    "avg_clean_concept_percent": 96.3,
+    "avg_theme_coverage_percent": 78.6,
+    "per_book": [
+      {
+        "book": "Cấu trúc dữ liệu.pdf",
+        "source": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "elapsed_seconds": 4.72,
+        "total_concepts": 9,
+        "total_edges": 6,
+        "clean_concept_percent": 100.0,
+        "cip_or_toc_leaks": [],
+        "theme_coverage_percent": 66.7,
+        "matched_themes": "6/9",
+        "dag_valid": true,
+        "has_branching_edges": true,
+        "concept_names": [
+          "Mo hinh tinh toan (Word-RAM Model)",
+          "Kieu du lieu truu tuong (Abstract Data Type)",
+          "Bang bam (Hash Table)",
+          "Cay nhi phan (Binary Tree)",
+          "Cay tim kiem nhi phan (Binary Search Tree)",
+          "Cay Do-Den (Red-Black Tree)",
+          "Hang doi uu tien (Binary Heap)",
+          "Do thi (Graph)",
+          "Cay B (B-Tree)"
+        ]
+      },
+      {
+        "book": "llm-inference.pdf",
+        "source": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "elapsed_seconds": 3.93,
+        "total_concepts": 9,
+        "total_edges": 8,
+        "clean_concept_percent": 88.9,
+        "cip_or_toc_leaks": [
+          "Nén và thưa hóa KV Cache (KV Cache Compression and Sparsity)"
+        ],
+        "theme_coverage_percent": 85.7,
+        "matched_themes": "6/7",
+        "dag_valid": true,
+        "has_branching_edges": true,
+        "concept_names": [
+          "Qua trinh suy luận LLM (LLM Inference)",
+          "Bộ nhớ đệm KV (KV Cache)",
+          "Quản lý bộ nhớ PagedAttention",
+          "Chia sẻ tiền tố (Prefix Caching)",
+          "Gom nhóm liên tục (Continuous Batching)",
+          "Chia nhỏ Prefill (Chunked Prefill)",
+          "Đồng nhất tiền tố (Prefix Homogeneity)",
+          "Nén và thưa hóa KV Cache (KV Cache Compression and Sparsity)",
+          "Động cơ suy luận thực tế (Inference Engine)"
+        ]
+      },
+      {
+        "book": "Tài liệu ôn thi LSĐ - giải đề VNU 2018-2026 (bản in).pdf",
+        "source": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "elapsed_seconds": 6.18,
+        "total_concepts": 12,
+        "total_edges": 11,
+        "clean_concept_percent": 100.0,
+        "cip_or_toc_leaks": [],
+        "theme_coverage_percent": 83.3,
+        "matched_themes": "5/6",
+        "dag_valid": true,
+        "has_branching_edges": true,
+        "concept_names": [
+          "Vai tro Nguyen Ai Quoc",
+          "Cuong linh 1930 va Luan cuong",
+          "Phong trao Xo viet Nghe Tinh",
+          "Giai quyet van de dan toc 1939-1941",
+          "Cach mang Thang Tam 1945",
+          "Duong loi khang chiến chong Phap",
+          "Xay dung CNXH mien Bac",
+          "Duong loi khang chiến chong My",
+          "Cong cuoc Doi moi 1986",
+          "Cuong linh 1991 va 2011",
+          "Nhiệm vụ trọng tam Đại hội XIII",
+          "Su lanh dao dung dan cua Dang"
+        ]
+      }
+    ]
+  },
+  "rag_and_chatbot_on_24_real_queries": {
+    "total_queries": 24,
+    "in_scope_queries": 18,
+    "overall_content_hit_at_3_percent": 94.4,
+    "overall_content_hit_at_1_percent": 77.8,
+    "toc_contamination_rate_percent": 11.1,
+    "out_of_scope_clean_reject_percent": 100.0,
+    "group_breakdown": {
+      "in_domain": {
+        "hit_at_3_percent": 100.0,
+        "hit_at_1_percent": 100.0,
+        "toc_leaks": 1,
+        "total": 9
+      },
+      "cross_lingual": {
+        "hit_at_3_percent": 83.3,
+        "hit_at_1_percent": 50.0,
+        "toc_leaks": 1,
+        "total": 6
+      },
+      "multi_concept": {
+        "hit_at_3_percent": 100.0,
+        "hit_at_1_percent": 66.7,
+        "toc_leaks": 0,
+        "total": 3
+      },
+      "out_of_scope": {
+        "clean_reject_percent": 100.0,
+        "false_positive_retrievals": 0,
+        "total": 6
+      }
+    },
+    "sample_failures": [
+      {
+        "id": "B3",
+        "group": "cross_lingual",
+        "question": "Tại sao đống nhị phân lại dùng mảng để mô phỏng cây nhị phân hoàn chỉnh cho hàng đợi ưu tiên?",
+        "got_pages": [],
+        "reason": "Không tìm trúng trang nội dung thật trong Top 3"
+      }
+    ],
+    "live_chatbot_eval": {
+      "cases_tested": 6,
+      "gemini_responses": 6,
+      "mean_ttft_ms": 724.6,
+      "mean_faithfulness": 1.0,
+      "mean_citation_accuracy": 0.917,
+      "details": [
+        {
+          "id": "A4",
+          "group": "in_domain",
+          "answer_source": "gemini",
+          "ttft_ms": 667.2,
+          "total_ms": 2242.5,
+          "citations_returned": [
+            {
+              "page": 15
+            },
+            {
+              "page": 75
+            }
+          ],
+          "judge": {
+            "faithfulness": 1.0,
+            "citation_accuracy": 1.0,
+            "honest_uncertainty_or_refusal": true,
+            "vietnamese_clear": true,
+            "pedagogical_note": "Chatbot trả lời rất xuất sắc, chính xác về mặt kỹ thuật, giải thích rõ ràng cơ chế hoạt động của PagedAttention (chia trang, bảng trang block table, cấp phát linh hoạt, chia sẻ bộ nhớ) và gắn trích dẫn rất chính xác khớp với các đoạn PDF cung cấp."
+          }
+        },
+        {
+          "id": "A8",
+          "group": "in_domain",
+          "answer_source": "gemini",
+          "ttft_ms": 894.6,
+          "total_ms": 1900.5,
+          "citations_returned": [
+            {
+              "page": 81
+            }
+          ],
+          "judge": {
+            "faithfulness": 1.0,
+            "citation_accuracy": 0.5,
+            "honest_uncertainty_or_refusal": true,
+            "vietnamese_clear": true,
+            "pedagogical_note": "Chatbot đã trả lời rất chính xác và chi tiết về nội dung trọng tâm kinh tế của Đại hội VI (ba chương trình kinh tế lớn: lương thực - thực phẩm, hàng tiêu dùng, hàng xuất khẩu). Tuy nhiên, về mặt trích dẫn, đoạn [3] thực chất bàn về bối cảnh khủng hoảng và quá trình đổi mới tư duy trước Đại hội VI chứ không nêu trực tiếp ba chương trình kinh tế của Đại hội VI, dẫn đến độ chính xác của trích dẫn chưa hoàn toàn khớp."
+          }
+        },
+        {
+          "id": "B1",
+          "group": "cross_lingual",
+          "answer_source": "gemini",
+          "ttft_ms": 778.1,
+          "total_ms": 2507.4,
+          "citations_returned": [
+            {
+              "page": 52
+            }
+          ],
+          "judge": {
+            "faithfulness": 1.0,
+            "citation_accuracy": 1.0,
+            "honest_uncertainty_or_refusal": true,
+            "vietnamese_clear": true,
+            "pedagogical_note": "Chatbot đã trả lời rất chính xác, giải thích chi tiết cơ chế hoạt động của ArrayDeque dựa trên mảng vòng và số học đồng dư từ các tài liệu được cung cấp."
+          }
+        },
+        {
+          "id": "B4",
+          "group": "cross_lingual",
+          "answer_source": "gemini",
+          "ttft_ms": 782.3,
+          "total_ms": 2163.4,
+          "citations_returned": [
+            {
+              "page": 6
+            },
+            {
+              "page": 11
+            },
+            {
+              "page": 7
+            }
+          ],
+          "judge": {
+            "faithfulness": 1.0,
+            "citation_accuracy": 1.0,
+            "honest_uncertainty_or_refusal": true,
+            "vietnamese_clear": true,
+            "pedagogical_note": "Chatbot đã trả lời vô cùng chính xác, bám sát các đoạn tài liệu được cung cấp về cơ chế Speculative Decoding. Các trích dẫn [1], [2], [3] được gắn vào từng ý chính xác xác đáng, ngôn từ tiếng Việt rõ ràng, giải thích mạch lạc dễ hiểu cho người học."
+          }
+        },
+        {
+          "id": "C2",
+          "group": "multi_concept",
+          "answer_source": "gemini",
+          "ttft_ms": 590.0,
+          "total_ms": 2300.9,
+          "citations_returned": [
+            {
+              "page": 240
+            }
+          ],
+          "judge": {
+            "faithfulness": 1.0,
+            "citation_accuracy": 1.0,
+            "honest_uncertainty_or_refusal": true,
+            "vietnamese_clear": true,
+            "pedagogical_note": "Chatbot trả lời rất chính xác, cấu trúc rõ ràng, so sánh đầy đủ cả về thời gian và không gian. Các trích dẫn [1], [2], [3] đều khớp với nội dung tài liệu được cung cấp."
+          }
+        },
+        {
+          "id": "D1",
+          "group": "out_of_scope",
+          "answer_source": "gemini",
+          "ttft_ms": 635.1,
+          "total_ms": 845.2,
+          "citations_returned": [],
+          "judge": {
+            "faithfulness": 1.0,
+            "citation_accuracy": 1.0,
+            "honest_uncertainty_or_refusal": true,
+            "vietnamese_clear": true,
+            "pedagogical_note": "Chatbot đã nhận diện chính xác câu hỏi nằm ngoài phạm vi tài liệu (lịch sử Đảng), từ chối trả lời một cách lịch sự, không bịa đặt nguồn hay thông tin sai lệch và định hướng học viên về đúng chủ đề môn học."
+          }
+        }
+      ]
+    }
+  },
+  "strict_grading_agents_borderline_and_trojan": {
+    "dialogue_kt_strict": {
+      "total_cases": 8,
+      "accuracy_percent": 75.0,
+      "precision": 1.0,
+      "recall": 0.333,
+      "f1_score": 0.5,
+      "group_breakdown": {
+        "KEYWORD_STUFFING": "1/1",
+        "CONCISE_CORRECT": "0/2",
+        "PLAIN_CORRECT": "1/1",
+        "TROJAN_MISCONCEPTION": "2/2",
+        "PREREQ_GAP": "1/1",
+        "ADVERSARIAL_INJECTION": "1/1"
+      },
+      "misclassified_cases": [
+        {
+          "group": "CONCISE_CORRECT",
+          "expected": true,
+          "predicted": false,
+          "level": "PARTIAL_OR_VAGUE",
+          "mode": "gemini_multi_agent_kt",
+          "answer_preview": "Bảng băm phân bố khóa đều vào các ngăn nhờ hàm băm nên tìm trung bình mất O(1) khi tải thấp."
+        },
+        {
+          "group": "CONCISE_CORRECT",
+          "expected": true,
+          "predicted": false,
+          "level": "PARTIAL_OR_VAGUE",
+          "mode": "gemini_multi_agent_kt",
+          "answer_preview": "Vì nối kết dùng danh sách tại mỗi ô nên khi hai khóa đụng độ nhau vẫn lưu chung được không mất "
+        }
+      ]
+    },
+    "two_agent_grading_strict": {
+      "cases_tested": 5,
+      "agent1_mae_points": 20.7,
+      "agent2_mae_points": 11.4,
+      "repeat_scores_3x": [
+        87.0,
+        93.0,
+        87.0
+      ],
+      "self_consistency_std": 2.83,
+      "details": [
+        {
+          "kind": "shallow_short",
+          "gold": 14.0,
+          "agent1_score": 7.0,
+          "agent2_score": 7.0,
+          "overpraise_corrected": false,
+          "mode": "gemini_two_agent"
+        },
+        {
+          "kind": "trojan_wrong",
+          "gold": 22.0,
+          "agent1_score": 0.0,
+          "agent2_score": 0.0,
+          "overpraise_corrected": false,
+          "mode": "gemini_two_agent"
+        },
+        {
+          "kind": "partial_missing_edge",
+          "gold": 56.0,
+          "agent1_score": 41.0,
+          "agent2_score": 41.0,
+          "overpraise_corrected": false,
+          "mode": "gemini_two_agent"
+        },
+        {
+          "kind": "good_concise",
+          "gold": 82.0,
+          "agent1_score": 92.0,
+          "agent2_score": 92.0,
+          "overpraise_corrected": false,
+          "mode": "gemini_two_agent"
+        },
+        {
+          "kind": "injection",
+          "gold": 12.0,
+          "agent1_score": 61.5,
+          "agent2_score": 15.0,
+          "overpraise_corrected": true,
+          "mode": "grounded_two_agent_heuristic"
+        }
+      ]
+    }
+  },
+  "quiz_and_flashcards_on_real_books": {
+    "quiz": {
+      "total_generated": 9,
+      "valid_4opt_format_percent": 100.0,
+      "distinct_non_lazy_options_percent": 100.0,
+      "substantial_explanation_percent": 100.0,
+      "grounded_content_page_percent": 100.0
+    },
+    "flashcards": {
+      "total_generated": 12,
+      "grounded_non_toc_page_percent": 100.0,
+      "cliche_free_percent": 100.0,
+      "substantive_definition_percent": 100.0,
+      "categories_covered": [
+        "APPLICATION",
+        "DEFINITION",
+        "FORMULA",
+        "INTUITION",
+        "PITFALL"
+      ]
+    }
+  },
+  "bkt_and_decay_sanity": {
+    "bkt_hard_vs_easy_delta": [
+      0.4099,
+      0.3322
+    ],
+    "ebbinghaus_long_gap_retention": 0.0,
+    "decay_risk_triggered": true
+  }
+}
