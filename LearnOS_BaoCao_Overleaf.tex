@@ -760,9 +760,9 @@ Sau lần chỉnh sửa cuối cùng cho toàn bộ hệ thống và cấu hình
 \toprule
 \textbf{Hạng mục kiểm định} & \textbf{Kết quả đo được} & \textbf{Nội dung xác nhận trực tiếp} \\
 \midrule
-Bộ kiểm thử Backend \texttt{pytest} & 49 trên 49 trường hợp đạt trong 4,56 giây & Bao phủ đầy đủ phân quyền, thuật toán BKT, suy giảm trí nhớ, đồ thị DAG, mô phỏng lớp, chấm 2 tác tử, vấn đáp 3 tác tử, khởi tạo sạch và PostgreSQL. \\
-Biên dịch sản phẩm \texttt{vite build} & Thành công, không phát sinh lỗi & Đóng gói hoàn chỉnh 2.383 mô đun giao diện React, biểu đồ React Flow và bộ phông toán học KaTeX. \\
-Kiểm tra mã tĩnh \texttt{oxlint} & 0 lỗi trên 26 tệp giao diện & Không có lỗi cú pháp, lỗi tham chiếu biến hay sai quy tắc an toàn mã nguồn phía giao diện. \\
+Bộ kiểm thử Backend \texttt{pytest} & 62 trên 62 trường hợp đạt trong 5,16 giây & Bao phủ đầy đủ phân quyền, thuật toán BKT, suy giảm trí nhớ, đồ thị DAG, mô phỏng lớp, chấm 2 tác tử, vấn đáp 3 tác tử, lọc nhiễu song ngữ, khởi tạo sạch và PostgreSQL. \\
+Biên dịch sản phẩm \texttt{vite build} & Thành công, không phát sinh lỗi & Đóng gói hoàn chỉnh giao diện React, biểu đồ React Flow và bộ phông toán học KaTeX trong 200 ms. \\
+Kiểm tra mã tĩnh \texttt{oxlint} & 0 lỗi trên các tệp giao diện & Không có lỗi cú pháp, lỗi tham chiếu biến hay sai quy tắc an toàn mã nguồn phía giao diện. \\
 Kiểm tra khởi chạy dịch vụ \texttt{uvicorn} & Khởi chạy ổn định phiên bản 0.54.0 & Xác nhận môi trường Python 3.12 và đường dẫn thực thi sau khi đổi tên thư mục dự án hoạt động chuẩn xác. \\
 \bottomrule
 \end{tabular}
@@ -778,22 +778,80 @@ Kiểm tra khởi chạy dịch vụ \texttt{uvicorn} & Khởi chạy ổn đị
 \toprule
 \textbf{Tệp kiểm thử} & \textbf{Số ca} & \textbf{Chức năng và ràng buộc đã kiểm chứng} \\
 \midrule
-{\footnotesize\texttt{test\_tutor\_engine.py}} & 9 & Gia sư đổi 3 chiến lược, phản hồi theo dữ liệu số, bỏ qua gọi Gemini với lời chào, trích dẫn PDF, luồng SSE và chấm Feynman. \\
+{\footnotesize\texttt{test\_tutor\_engine.py}} & 14 & Gia sư đổi 3 chiến lược, phản hồi theo dữ liệu số, bỏ qua gọi Gemini với lời chào, trích dẫn PDF, luồng SSE, chấm Feynman, khớp song ngữ và chặn rò trích dẫn ngoài phạm vi. \\
 {\footnotesize\texttt{test\_knowledge\_tracing.py}} & 7 & Tính đơn điệu của BKT, BKT theo độ khó câu hỏi, đường cong quên Ebbinghaus, phân loại lỗi sai, nộp trắc nghiệm và thi thử. \\
 {\footnotesize\texttt{test\_learning\_session.py}} & 6 & Ôn tập theo học liệu giảng viên ở 2 cấu hình, phân quyền ghi danh, giảng viên chỉ quản lý lớp được giao, giữ nguyên dữ liệu cũ và chuẩn hóa đường dẫn tệp cũ. \\
 {\footnotesize\texttt{test\_pedagogical\_agents.py}} & 5 & Mô phỏng lớp học tăng điểm sẵn sàng khi bổ sung giáo án, chấm 2 tác tử bắt khen quá đà, vấn đáp 3 tác tử hạ bậc đoán từ khóa, audit Feynman và tự bổ sung đề thi thử. \\
 {\footnotesize\texttt{test\_admin\_and\_quiz\_gen.py}} & 4 & Đổi mật khẩu quản trị, quản lý hồ sơ học viên, liệt kê kèm xóa PDF và sinh câu hỏi AI cho khái niệm. \\
-{\footnotesize\texttt{test\_graph\_engine.py}} & 4 & Tách chữ PDF theo số trang, NetworkX bẻ gãy vòng lặp đồ thị, trích xuất khái niệm bám sát môn học và API đồ thị. \\
-{\footnotesize\texttt{test\_main.py}} & 4 & Kiểm tra đường dẫn \texttt{/health}, khởi tạo sạch chỉ 1 admin khi tắt nạp mẫu, biên dịch bảng kiểu PostgreSQL và lấy PDF dự phòng từ \texttt{file\_data} khi xóa tệp đĩa. \\
+{\footnotesize\texttt{test\_graph\_engine.py}} & 5 & Tách chữ PDF theo số trang, NetworkX bẻ gãy vòng lặp đồ thị, trích xuất khái niệm bám sát môn học và API đồ thị. \\
+{\footnotesize\texttt{test\_main.py}} & 6 & Kiểm tra đường dẫn \texttt{/health}, khởi tạo sạch chỉ 1 admin khi tắt nạp mẫu, biên dịch bảng kiểu PostgreSQL và lấy PDF dự phòng từ \texttt{file\_data} khi xóa tệp đĩa. \\
+{\footnotesize\texttt{test\_evaluation\_suite.py}} & 5 & Kiểm tra chuỗi dự phòng Gemini, lọc trang bản quyền khi tóm tắt sách, chống chèn lệnh ở cả ba quy trình chấm và kịch bản chuẩn hóa offline. \\
 {\footnotesize\texttt{test\_recommendation\_engine.py}} & 4 & Ưu tiên khái niệm tiên quyết nghẽn cổ chai, cảnh báo quên khẩn cấp, giới hạn đúng quỹ thời gian rảnh và API hoàn thành gợi ý. \\
 {\footnotesize\texttt{test\_database.py}} & 3 & Tạo khóa học kèm khái niệm, trạng thái người học và ghi nhận bằng chứng câu hỏi. \\
 {\footnotesize\texttt{test\_flashcard\_generator.py}} & 2 & Sinh thẻ nhớ bám trang PDF gốc, lưu CSDL và cập nhật lịch lặp lại SM-2. \\
 {\footnotesize\texttt{test\_enrollment.py}} & 1 & Quy trình ghi danh và rút sinh viên khỏi lớp học phần. \\
 \midrule
-\textbf{Tổng cộng} & \textbf{49} & \textbf{100\% đạt trên bộ kiểm thử hồi quy đồng bộ} \\
+\textbf{Tổng cộng} & \textbf{62} & \textbf{100\% đạt trên bộ kiểm thử hồi quy đồng bộ} \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Đánh giá thực nghiệm trên kho học liệu PDF thực tế}
+Để đánh giá năng lực vận hành thực tế thay vì chỉ dựa trên dữ liệu giả lập, hệ thống được kiểm định trực tiếp trên bốn giáo trình và tài liệu ôn thi thật thuộc hai ngôn ngữ Việt và Anh. Bộ đo kiểm kiểm tra đồng thời khả năng đọc tệp PDF lớn, trích xuất đồ thị tri thức toàn sách, truy xuất trích dẫn chống lọt trang mục lục, trả lời câu hỏi ngoài phạm vi tài liệu, chấm điểm trên các ca vùng xám chứa ngộ nhận tinh vi và sinh câu hỏi ôn tập.
+
+\begin{table}[h!]
+\centering
+\caption{Thống kê khả năng đọc và tách văn bản trên 4 tệp PDF thực tế}
+\label{tab:real-pdf-corpus}
+\renewcommand{\arraystretch}{1.15}
+\rowcolors{2}{rowtint}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.8cm} >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{3.0cm}}
+\toprule
+\textbf{Tệp học liệu} & \textbf{Dung lượng} & \textbf{Số trang} & \textbf{Tỷ lệ đọc} & \textbf{Thời gian tách} \\
+\midrule
+Cấu trúc dữ liệu & 1,68 MB & 336 trang & 96,7\% & 2,13 giây \\
+LLM Inference & 8,83 MB & 103 trang & 100,0\% & 0,64 giây \\
+Tài liệu ôn thi LSĐ VNU & 2,30 MB & 176 trang & 100,0\% & 1,92 giây \\
+Computer Vision (bản scan ảnh) & 62,98 MB & 131 trang & 0,0\% & Không khả dụng nếu chưa có OCR \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả ở Bảng \ref{tab:real-pdf-corpus} cho thấy bộ đọc \texttt{pypdf} xử lý nhanh trong khoảng 0,6 đến 2,1 giây cho cả giáo trình dài hơn 300 trang, giúp hệ thống không bị quá thời gian chờ khi tải tài liệu lên máy chủ trực tuyến. Ngược lại, tệp \textit{Computer Vision} bộc lộ rõ hai giới hạn vật lý của hệ thống hiện tại: kích thước vượt mức giới hạn tải lên 20 MB và toàn bộ 131 trang đều là ảnh chụp chưa nhúng lớp văn bản.
+
+Trên ba giáo trình có văn bản đầy đủ, hệ thống được chạy song song ở chế độ dự phòng nội bộ khi không dùng API và chế độ kết nối trực tiếp với mô hình Gemini. Bảng \ref{tab:real-eval-summary} tổng hợp các chỉ số đo được trên cả hai chế độ.
+
+\begin{table}[h!]
+\centering
+\caption{Kết quả thực nghiệm định lượng trên dữ liệu thật: Chế độ nội bộ và Gemini thực tế}
+\label{tab:real-eval-summary}
+\renewcommand{\arraystretch}{1.18}
+\rowcolors{2}{rowtint}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm} >{\centering\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{3.0cm}}
+\toprule
+\textbf{Tiêu chí đánh giá} & \textbf{Chế độ nội bộ} & \textbf{Gemini thực tế} & \textbf{Ghi chú quan sát} \\
+\midrule
+Tên khái niệm đồ thị sạch & 100,0\% & 96,3\% & Bản Gemini còn 1 nhãn dài ở sách LLM \\
+Độ phủ chủ đề cốt lõi toàn sách & 67,2\% & 78,6\% & Gemini phủ tốt hơn ở cả sách Việt và Anh \\
+Truy xuất đúng trang nội dung \texttt{Hit@3} & 66,7\% & 94,4\% & Xét trên 18 câu hỏi trong sách \\
+Truy xuất song ngữ Việt hỏi PDF Anh & 0,0\% & 83,3\% & Đạt 5 trên 6 câu khi bật dịch từ khóa \\
+Tỷ lệ lọt trang mục lục ở Top 3 & 5,6\% & 11,1\% & Cần tiếp tục giảm ở các trang đầu sách \\
+Từ chối sạch câu ngoài phạm vi & 100,0\% & 100,0\% & Không rò trích dẫn ở cả 6 ca bẫy \\
+Độ trung thực và trích dẫn Chatbot & Chưa đo LLM & 1,00 / 0,917 & Phản hồi đầu sau 724,6 ms trên 6 ca SSE \\
+Độ chính xác vấn đáp 3 tác tử & 92,9\% (14 ca) & 75,0\% (8 ca) & Bắt 100\% ca bẫy, khắt khe với câu ngắn \\
+Sai số chấm điểm Agent 1 so với Agent 2 & 27,75 $\rightarrow$ 15,25 & 20,7 $\rightarrow$ 11,4 & Sai số tuyệt đối trung bình trên thang 100 \\
+Chất lượng 9 Quiz và 12 Flashcard & 100,0\% & 100,0\% & Đủ 4 phương án, neo trang nội dung thật \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Từ số liệu ở Bảng \ref{tab:real-eval-summary}, có thể rút ra bốn nhận xét quan trọng cho kiến trúc hệ thống:
+\begin{enumerate}
+    \item \textbf{Hiệu quả mở rộng từ khóa song ngữ:} Khi người học đặt câu hỏi thuần tiếng Việt trên giáo trình tiếng Anh, bộ tìm kiếm nội bộ không thể khớp trực tiếp từ khóa nên tỷ lệ tìm trúng bằng 0\%. Khi bật Gemini dịch và mở rộng cụm từ chuyên ngành kèm bộ lọc độ đặc hiệu toàn văn bản, tỷ lệ tìm trúng trong Top 3 đạt 83,3\% và vẫn giữ mức từ chối 100\% với 6 câu hỏi ngoài lề.
+    \item \textbf{Cơ chế tự bảo vệ trước câu hỏi ngoài tài liệu:} Khi thử nghiệm hỏi về thuật toán Blockchain trên giáo trình Lịch sử Đảng, gia sư hội thoại đã nhận diện đúng phạm vi, từ chối trả lời lan man và trả về mảng trích dẫn rỗng thay vì gắn nhầm số trang. Ở 5 câu hỏi trong phạm vi tài liệu, điểm trung thực đạt 1,00 và độ chính xác trích dẫn đạt 0,917; chỉ có 1 câu về Đại hội VI năm 1986 trích nhầm đoạn bối cảnh lịch sử ở trang 81 nên điểm trích dẫn là 0,5.
+    \item \textbf{Tác dụng của tác tử phản biện trong chấm bài:} Trên các bài làm bẫy như viết sáo rỗng, gài ngộ nhận tinh vi hoặc chèn lệnh đánh lừa điểm, Agent 2 giúp kéo sai số trung bình giảm gần một nửa so với Agent 1 ở cả chế độ nội bộ lẫn Gemini thực tế, với độ lệch lặp lại 3 lần là $\pm 2,83$ điểm.
+    \item \textbf{Đánh đổi giữa độ chặt và độ nhạy khi vấn đáp:} Ở bài kiểm tra vấn đáp 3 tác tử bằng Gemini, hệ thống đạt độ chính xác tuyệt đối khi chặn 100\% các câu nhồi từ khóa và ngộ nhận ẩn, nhưng chấm thiếu khoan dung với 2 câu trả lời đúng bản chất song viết quá ngắn gọn nên làm tỷ lệ thu hồi giảm xuống 0,333. Đây là điểm cần tinh chỉnh thêm ở phiên bản sau để cân bằng trải nghiệm người học.
+\end{enumerate}
 
 % ---------------------------------------------------------------------
 % KET LUAN VA HUONG PHAT TRIEN
@@ -806,10 +864,11 @@ Kiểm tra khởi chạy dịch vụ \texttt{uvicorn} & Khởi chạy ổn đị
 Đề tài đã xây dựng thành công nền tảng học tập và hỗ trợ giảng dạy thích ứng hai chiều LearnOS dựa trên nền tảng lý thuyết của công trình \textit{LLM Agents for Education: Advances and Applications} \cite{chu2025}. Hệ thống kết hợp chặt chẽ các mô hình định lượng cổ điển có độ giải thích cao gồm Đồ thị tri thức DAG, mô hình theo dõi tri thức BKT, đường cong quên Ebbinghaus và lịch lặp lại SM-2 với ba quy trình đa tác tử mới là Mô phỏng lớp học, Chấm phản biện hai tác tử và Vấn đáp chẩn đoán ba tác tử. Mọi đầu ra sư phạm đều được gắn trực tiếp với từng trang giáo trình PDF gốc và có cơ chế dự phòng nội bộ để chạy ổn định ngay cả khi mất kết nối tới mô hình ngôn ngữ lớn. Ngoài ra, việc chuyển đổi sang cơ sở dữ liệu PostgreSQL kèm lưu trực tiếp nội dung tệp PDF gốc giúp hệ thống triển khai trực tuyến bền vững mà không bị mất dữ liệu khi máy chủ đám mây tạm nghỉ.
 
 \section*{Hạn chế hiện tại}
-Bên cạnh những kết quả đạt được, hệ thống vẫn còn ba giới hạn cần tiếp tục hoàn thiện:
+Bên cạnh những kết quả đạt được, thực nghiệm trên dữ liệu thật cũng chỉ ra bốn giới hạn cần tiếp tục hoàn thiện:
 \begin{enumerate}
-    \item Với các tài liệu PDF là tập hợp ảnh chụp màn hình hoặc sách quét không chứa lớp văn bản nhúng sẵn, bộ đọc \texttt{pypdf} hiện chưa thể trích xuất nội dung chữ để dựng đồ thị và truy xuất trích dẫn.
-    \item Kết quả kiểm chứng hiện nay chủ yếu tập trung vào 49 bài kiểm thử tự động về tính đúng đắn thuật toán, phân quyền và kịch bản nghiệp vụ; hệ thống chưa trải qua thử nghiệm đối chứng kéo dài nhiều tuần trên quy mô lớp học thật để đo lường thống kê độ cải thiện điểm số.
+    \item Với các tài liệu PDF là tập hợp ảnh chụp màn hình hoặc sách quét không chứa lớp văn bản nhúng sẵn và vượt giới hạn 20 MB như tệp \textit{Computer Vision} trong thử nghiệm, bộ đọc \texttt{pypdf} hiện chưa thể trích xuất nội dung chữ nếu chưa có bước nhận dạng quang học OCR.
+    \item Trong quy trình vấn đáp chẩn đoán ba tác tử bằng Gemini, bộ tiêu chí chống đoán mò hiện còn siết khá chặt đối với các câu trả lời đúng ý nhưng diễn đạt quá ngắn gọn, dẫn tới tỷ lệ thu hồi mới đạt 0,333 dù độ chính xác bắt bẫy đạt 100\%.
+    \item Đánh giá hiện tại đã kiểm chứng trên 62 bài kiểm thử tự động và 4 bộ giáo trình thật, nhưng vẫn chưa trải qua thử nghiệm đối chứng kéo dài nhiều tuần trên quy mô lớp học thật để đo lường thống kê độ cải thiện điểm số cuối kỳ.
     \item Ở cấu hình triển khai miễn phí hoàn toàn trên Render, gói cơ sở dữ liệu PostgreSQL miễn phí có thời hạn sử dụng là 30 ngày; để duy trì vĩnh viễn không cần trả phí sau mốc thời gian này, người quản trị cần trỏ biến \texttt{DATABASE\_URL} sang dịch vụ PostgreSQL miễn phí không giới hạn thời gian như Neon.
 \end{enumerate}
 
