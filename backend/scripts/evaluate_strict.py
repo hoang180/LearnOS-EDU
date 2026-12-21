@@ -133,7 +133,9 @@ async def load_and_audit_real_pdfs() -> tuple[list[dict[str, Any]], dict[str, An
     docs_by_name: dict[str, Any] = {}
 
     for spec in PDF_SPECS:
-        path = ROOT_DIR / spec["filename"]
+        path = ROOT_DIR / "eval_corpus" / spec["filename"]
+        if not path.exists():
+            path = ROOT_DIR / spec["filename"]
         if not path.is_file():
             audit_rows.append({"filename": spec["filename"], "exists": False})
             continue

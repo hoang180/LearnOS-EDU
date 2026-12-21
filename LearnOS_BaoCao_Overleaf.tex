@@ -9,14 +9,25 @@
 \newcommand{\TenDaiHoc}{ĐẠI HỌC QUỐC GIA HÀ NỘI}
 \newcommand{\TenTruong}{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
 \newcommand{\TenVien}{VIỆN TRÍ TUỆ NHÂN TẠO}
-\newcommand{\LogoTruong}{logouet.png}
+\newcommand{\LogoTruong}{logo_uet.jpg}
 \newcommand{\TenSinhVien}{NGUYỄN MINH HOÀNG}
 \newcommand{\MaSinhVien}{24022339}
 \newcommand{\TenDeTai}{LEARNOS: HỆ THỐNG HỌC TẬP THÍCH ỨNG ĐA TÁC TỬ DỰA TRÊN ĐỒ THỊ TRI THỨC VÀ MÔ HÌNH NGƯỜI HỌC}
-\newcommand{\LoaiBaoCao}{BÁO CÁO ĐỒ ÁN CHUYÊN NGÀNH}
+\newcommand{\LoaiBaoCao}{BÁO CÁO MÔN DỰ ÁN}
 \newcommand{\NganhHoc}{Trí tuệ nhân tạo}
-\newcommand{\GiangVienHuongDan}{TS. ..............................}
+\newcommand{\GiangVienHuongDan}{TS. Trần Hồng Việt}
 \newcommand{\DiaDiemNam}{Hà Nội \textendash{} 2026}
+
+% Duong dan ma nguon, kiem thu va hoc lieu thuc nghiem (co the thay link Drive cho 4 tep PDF)
+\newcommand{\RepoURL}{https://github.com/hoang180/LearnOS-EDU}
+\newcommand{\LinkTests}{\RepoURL/tree/main/backend/tests}
+\newcommand{\LinkEvalScript}{\RepoURL/blob/main/backend/scripts/evaluate_strict.py}
+\newcommand{\LinkEvalOffline}{\RepoURL/blob/main/eval_results_real.md}
+\newcommand{\LinkEvalLive}{\RepoURL/blob/main/eval_results_real_live.md}
+\newcommand{\LinkPdfCTDL}{\RepoURL/raw/main/eval_corpus/C\%E1\%BA\%A5u\%20tr\%C3\%BAc\%20d\%E1\%BB\%AF\%20li\%E1\%BB\%87u.pdf}
+\newcommand{\LinkPdfLLM}{\RepoURL/raw/main/eval_corpus/llm-inference.pdf}
+\newcommand{\LinkPdfLSD}{\RepoURL/raw/main/eval_corpus/T\%C3\%A0i\%20li\%E1\%BB\%87u\%20\%C3\%B4n\%20thi\%20LS\%C4\%90\%20-\%20gi\%E1\%BA\%A3i\%20\%C4\%91\%E1\%BB\%81\%20VNU\%202018-2026\%20(b\%E1\%BA\%A3n\%20in).pdf}
+\newcommand{\LinkPdfCV}{\RepoURL/raw/main/eval_corpus/computer-vision.pdf}
 
 % =====================================================================
 % GOI THU VIEN CHUAN CHO OVERLEAF (pdfLaTeX va XeLaTeX/LuaLaTeX)
@@ -45,6 +56,7 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{multirow}
+\usepackage[section]{placeins}
 \usepackage[table]{xcolor}
 \usepackage{enumitem}
 \usepackage{setspace}
@@ -110,6 +122,7 @@
 }
 
 \onehalfspacing
+\emergencystretch=1.5em
 \setlist[itemize]{leftmargin=1.6em,itemsep=0.25em,topsep=0.3em}
 \setlist[enumerate]{leftmargin=1.6em,itemsep=0.25em,topsep=0.3em}
 
@@ -239,11 +252,9 @@
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
 
-Việc ứng dụng các mô hình ngôn ngữ lớn vào giáo dục thường mới dừng lại ở mức chatbot hỏi đáp theo từng phiên rời rạc. Cách làm này bộc lộ bốn hạn chế lớn gồm không ghi nhớ được tiến trình học lâu dài của từng sinh viên, dễ trả lời sai lệch so với giáo trình chuẩn, hay khen xã giao khi chấm bài và thiếu công cụ để giảng viên chuẩn bị cũng như kiểm soát nội dung giảng dạy.
+Phần lớn ứng dụng mô hình ngôn ngữ lớn trong giáo dục hiện nay mới dừng ở mức chatbot hỏi đáp theo phiên rời rạc, thiếu bộ nhớ tiến độ dài hạn, dễ trả lời lệch giáo trình, hay khen chung chung khi chấm tự luận và thiếu công cụ hỗ trợ giảng viên chuẩn bị bài giảng.
 
-Đề tài xây dựng hệ thống \textbf{LearnOS}, một nền tảng web hỗ trợ dạy và học thích ứng hai chiều dành cho cả giảng viên lẫn học viên, dựa trên khung phân loại tác tử giáo dục của công trình tổng quan công bố tại Findings of EMNLP 2025 \cite{chu2025}. Về phía người học, LearnOS kết hợp sơ đồ thứ tự bài học dạng đồ thị có hướng không chu trình với mô hình xác suất BKT thích ứng theo độ khó câu hỏi \cite{corbett1995}, đường cong quên theo thời gian của Ebbinghaus \cite{ebbinghaus1913} và lịch ôn thẻ nhớ ngắt quãng SM-2 \cite{wozniak1990} để gợi ý lộ trình học vừa với quỹ thời gian rảnh. Đồng thời, hệ thống tích hợp gia sư hỏi đáp truyền phát trực tiếp gắn trích dẫn từng trang PDF gốc, bộ phân loại lỗi sai rẽ nhánh bài nền, chấm giải thích lại theo phương pháp Feynman và quy trình hỏi đáp chẩn đoán ba tác tử chống đoán mò bằng từ khóa \cite{yang2024}.
-
-Về phía giảng viên, hệ thống cung cấp công cụ dựng và sửa đồ thị bài học từ giáo trình PDF, mô phỏng phản ứng của ba nhóm nhận thức sinh viên trước giờ lên lớp \cite{jinxin2023,xu2025}, chấm nhận xét hai tác tử chống khen quá đà \cite{guo2024} và bảng theo dõi năng lực chung của cả lớp. Để vận hành ổn định trong điều kiện thực tế, LearnOS sử dụng kiến trúc hai tầng vừa hỗ trợ Google Gemini vừa có bộ xử lý dự phòng ngoại tuyến, dùng cơ sở dữ liệu PostgreSQL kết hợp lưu trực tiếp nội dung file PDF gốc để không mất dữ liệu khi triển khai trên đám mây. Toàn bộ mã nguồn vượt qua 49 trên 49 bài kiểm thử tự động phía máy chủ và biên dịch giao diện không lỗi.
+Đề tài xây dựng ứng dụng web \textbf{LearnOS} hỗ trợ dạy và học thích ứng cho cả giảng viên lẫn sinh viên dựa trên khung tác tử giáo dục tại Findings of EMNLP 2025 \cite{chu2025}. Phía người học kết hợp đồ thị khái niệm DAG, mô hình BKT mở rộng theo độ khó \cite{corbett1995}, mô hình suy giảm trí nhớ \cite{ebbinghaus1913} và biến thể SM-2 \cite{wozniak1990} để hoạch định lộ trình theo quỹ thời gian, cùng gia sư truyền phát SSE trích dẫn trang PDF gốc, lựa chọn câu hỏi thích ứng theo luật, chấm Feynman và vấn đáp ba tác tử \cite{yang2024}. Phía giảng viên cung cấp công cụ dựng và sửa đồ thị bài học từ PDF, mô phỏng lớp học trước giờ dạy \cite{jinxin2023,xu2025}, chấm phản biện hai tác tử \cite{guo2024} và bảng theo dõi tiến độ lớp. Hệ thống hỗ trợ hai chế độ (Google Gemini và dự phòng nội bộ), lưu bền vững dữ liệu cùng tệp PDF gốc trên PostgreSQL, vượt qua 62/62 ca kiểm thử tự động và được đánh giá thực nghiệm trên kho học liệu PDF thật.
 
 \vspace{0.5cm}
 \noindent\textbf{Từ khóa:} Tác tử AI giáo dục, học tập thích ứng, đồ thị tri thức, theo dõi tri thức BKT, mô phỏng lớp học, phản biện đa tác tử.
@@ -252,9 +263,7 @@ Về phía giảng viên, hệ thống cung cấp công cụ dựng và sửa đ
 \chapter*{Lời cảm ơn}
 \addcontentsline{toc}{chapter}{Lời cảm ơn}
 
-Trước hết, em xin gửi lời cảm ơn chân thành tới \GiangVienHuongDan, người đã tận tình hướng dẫn, định hướng đề tài và góp ý sát sao trong suốt quá trình em nghiên cứu, xây dựng và hoàn thiện hệ thống LearnOS. Những nhận xét về nền tảng khoa học cũng như yêu cầu gắn sát thực tế sử dụng đã giúp em hoàn thiện đồ án theo hướng chặt chẽ và có giá trị ứng dụng rõ ràng hơn.
-
-Em xin cảm ơn quý thầy cô tại \TenVien, \TenTruong, \TenDaiHoc\ đã truyền đạt những kiến thức nền tảng và chuyên sâu về trí tuệ nhân tạo, học máy và phát triển hệ thống phần mềm để em có cơ sở thực hiện đề tài này. Cuối cùng, em xin cảm ơn gia đình và bạn bè đã luôn động viên, hỗ trợ và thử nghiệm hệ thống để giúp em phát hiện và khắc phục kịp thời nhiều thiếu sót trong quá trình hoàn thiện sản phẩm.
+Em xin gửi lời cảm ơn chân thành tới \GiangVienHuongDan\ đã tận tình hướng dẫn, định hướng đề tài và góp ý trong suốt quá trình em nghiên cứu và xây dựng hệ thống LearnOS. Em cũng xin cảm ơn quý thầy cô tại \TenVien, \TenTruong, \TenDaiHoc\ cùng gia đình và bạn bè đã truyền đạt kiến thức nền tảng, hỗ trợ thử nghiệm và đóng góp nhiều ý kiến quý báu giúp hoàn thiện báo cáo này.
 
 % --- LOI CAM DOAN ---
 \chapter*{Lời cam đoan}
@@ -279,28 +288,32 @@ Trong quá trình thực hiện đề tài, em có sử dụng công cụ trợ 
 \chapter*{Danh mục từ viết tắt}
 \addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
 
-\begin{table}[h!]
+\begin{table}[htbp]
 \centering
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.18}
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{10.5cm}}
 \toprule
 \textbf{Từ viết tắt} & \textbf{Ý nghĩa đầy đủ và giải thích} \\
 \midrule
-AI & Trí tuệ nhân tạo \\
-API & Giao diện lập trình ứng dụng để giao diện trao đổi dữ liệu với máy chủ \\
-BKT & Theo dõi tri thức Bayes, mô hình ước lượng xác suất hiểu bài của người học \\
-CAT & Kiểm tra thích ứng trên máy tính, tự tăng hoặc giảm độ khó theo từng câu \\
-CS & Mô phỏng lớp học trước giờ lên lớp bằng các hình mẫu sinh viên \\
+AI & Trí tuệ nhân tạo (\textit{Artificial Intelligence}) \\
+API & Giao diện lập trình ứng dụng (\textit{Application Programming Interface}) \\
+BKT & Theo dõi tri thức Bayes (\textit{Bayesian Knowledge Tracing}) \\
+CAT & Kiểm tra thích ứng trên máy tính (\textit{Computerized Adaptive Testing}) \\
+CORS & Chia sẻ tài nguyên khác nguồn gốc (\textit{Cross-Origin Resource Sharing}) \\
 CSDL & Cơ sở dữ liệu \\
-DAG & Đồ thị có hướng không chu trình, bảo đảm thứ tự học đi từ bài gốc đến bài sau \\
-ECD & Phát hiện và sửa lỗi sai trong quá trình học \\
-FCG & Sinh nhận xét đánh giá bài làm tự động cho giảng viên \\
-KT & Theo dõi trạng thái tri thức của người học theo thời gian \\
-LLM & Mô hình ngôn ngữ lớn \\
-PDF & Định dạng tài liệu di động chứa giáo trình và slide bài giảng \\
-SM-2 & Thuật toán lặp lại ngắt quãng SuperMemo phiên bản 2 cho thẻ ghi nhớ \\
-SPA & Ứng dụng web một trang phục vụ trực tiếp trên trình duyệt \\
-SSE & Kỹ thuật truyền dữ liệu một chiều theo luồng giúp chữ hiện dần khi AI trả lời \\
+DAG & Đồ thị có hướng không chu trình (\textit{Directed Acyclic Graph}) \\
+EF & Hệ số dễ nhớ (\textit{Easiness Factor}) trong thuật toán lặp lại ngắt quãng SM-2 \\
+IRT & Lý thuyết ứng đáp câu hỏi (\textit{Item Response Theory}) \\
+LLM & Mô hình ngôn ngữ lớn (\textit{Large Language Model}) \\
+MAE & Sai số tuyệt đối trung bình (\textit{Mean Absolute Error}) \\
+OCR & Nhận dạng chữ quang học (\textit{Optical Character Recognition}) \\
+PDF & Định dạng tài liệu di động (\textit{Portable Document Format}) \\
+RAG & Sinh tăng cường truy xuất (\textit{Retrieval-Augmented Generation}) \\
+REST & Kiến trúc giao tiếp dịch vụ web theo trạng thái tài nguyên \\
+SM-2 & Thuật toán lặp lại ngắt quãng SuperMemo phiên bản 2 \\
+SSE & Truyền sự kiện một chiều từ máy chủ (\textit{Server-Sent Events}) \\
+SSL & Giao thức mã hóa kết nối bảo mật (\textit{Secure Sockets Layer}) \\
+TTFT & Thời gian tới token phản hồi đầu tiên (\textit{Time To First Token}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -329,114 +342,54 @@ SSE & Kỹ thuật truyền dữ liệu một chiều theo luồng giúp chữ h
 \addcontentsline{toc}{chapter}{Mở đầu}
 \markboth{Mở đầu}{Mở đầu}
 
-\section*{Lý do chọn đề tài}
-Sự phát triển nhanh của các mô hình ngôn ngữ lớn mở ra khả năng hỗ trợ giảng dạy và tự học trực tuyến ở quy mô lớn. Tuy nhiên, nếu chỉ dùng một khung chat AI thông thường để hỏi và đáp trực tiếp, hiệu quả học tập thường không bền vững. Sinh viên rất dễ nhận được câu trả lời sẵn mà không tự suy nghĩ, trong khi hệ thống lại không biết người học đang hổng kiến thức nền ở bài nào hay đã quên phần nào từ tuần trước. Ở chiều ngược lại, các chatbot đại trà thường trả lời dựa trên kiến thức tổng quát trên mạng thay vì bám sát từng trang giáo trình của môn học, dẫn đến tình trạng nói sai lệch nội dung trên lớp hoặc nhận xét khen xã giao thiếu chính xác.
+\section*{Đặt vấn đề và mục tiêu}
+Các mô hình ngôn ngữ lớn (LLM) mở ra nhiều cơ hội hỗ trợ dạy và học trực tuyến, nhưng nếu chỉ sử dụng như một khung chat hỏi đáp đơn lẻ thì hiệu quả học tập thường không bền vững. Sinh viên dễ nhận đáp án sẵn mà không tự tư duy, hệ thống không theo dõi được kiến thức đã quên hay phần nền bị hổng, còn câu trả lời dễ lệch khỏi giáo trình chuẩn của môn học. Từ góc độ nghiên cứu, bài tổng quan \textit{LLM Agents for Education: Advances and Applications} tại Findings of EMNLP 2025 \cite{chu2025} đề xuất chuyển từ chatbot đơn lẻ sang kiến trúc \textbf{tác tử sư phạm có cấu trúc}, kết hợp trí nhớ dài hạn về người học, công cụ truy xuất tài liệu và cơ chế lập kế hoạch cho cả giảng viên lẫn sinh viên.
 
-Công trình tổng quan khoa học \textit{LLM Agents for Education: Advances and Applications} của nhóm tác giả Chu và cộng sự tại Findings of EMNLP 2025 \cite{chu2025} đã hệ thống hóa hướng giải quyết vấn đề này bằng mô hình \textbf{tác tử sư phạm có cấu trúc}. Thay vì để một mô hình duy nhất tự trả lời mọi thứ, hệ thống giáo dục cần kết hợp trí nhớ dài hạn về người học, công cụ truy xuất tài liệu và lập kế hoạch sư phạm cho cả hai đối tượng là giảng viên và sinh viên. Đó là động lực trực tiếp để xây dựng nền tảng LearnOS.
-
-\section*{Bài toán đặt ra và mục tiêu}
-Đề tài tập trung giải quyết bài toán xây dựng một hệ thống web hoàn chỉnh cho hai vai trò giảng viên và học viên, đáp ứng năm yêu cầu cốt lõi sau:
-\begin{enumerate}
-    \item Biến giáo trình PDF của từng môn học thành sơ đồ thứ tự các khái niệm hợp lệ, giúp xác định rõ kiến thức nào phải học trước kiến thức nào.
-    \item Đánh giá trung thực mức độ hiểu bài của từng sinh viên theo thời gian, kết hợp giữa làm trắc nghiệm, tự giải thích lại kiến thức và hỏi đáp ngắn chống đoán mò bằng từ khóa.
-    \item Hỗ trợ giảng viên chuẩn bị bài giảng tốt hơn thông qua mô phỏng lớp học trước giờ dạy và chấm phản biện tự luận theo rubric.
-    \item Neo mọi lời giải thích, thẻ ghi nhớ và nhận xét vào đúng tệp và số trang PDF gốc để hạn chế AI nói sai tài liệu.
-    \item Đóng gói gọn nhẹ để triển khai trực tuyến trên đám mây, bảo đảm khi máy chủ tạm nghỉ rồi hoạt động lại thì toàn bộ cơ sở dữ liệu và tệp PDF gốc vẫn được giữ nguyên vẹn.
-\end{enumerate}
+Trên cơ sở đó, đề tài xây dựng ứng dụng web \textbf{LearnOS} nhằm giải quyết năm yêu cầu thực tế: (1) chuyển giáo trình PDF thành đồ thị khái niệm có thứ tự tiên quyết hợp lệ; (2) theo dõi mức độ hiểu bài của sinh viên theo thời gian qua cả trắc nghiệm, tự giảng lại và vấn đáp ngắn; (3) hỗ trợ giảng viên mô phỏng lớp học trước giờ lên lớp và chấm phản biện bài tự luận; (4) gắn mọi giải thích, thẻ nhớ và nhận xét vào đúng số trang PDF gốc; và (5) đóng gói gọn nhẹ, lưu bền vững cơ sở dữ liệu cùng tệp PDF trên môi trường đám mây.
 
 \section*{Đóng góp chính của đề tài}
-Đề tài đạt được ba đóng góp chính về mặt nghiên cứu ứng dụng và kỹ thuật hệ thống:
 \begin{itemize}
-    \item \textbf{Hiện thực hóa đầy đủ khung tác tử hai chiều từ bài báo nền tảng:} LearnOS xây dựng đồng bộ nhánh hỗ trợ giảng dạy gồm Mô phỏng lớp học, Chấm phản biện 2 tác tử, Quản lý đồ thị tri thức và Theo dõi lớp học, cùng nhánh hỗ trợ học tập gồm Gia sư 3 chiến lược, Kiểm tra thích ứng CAT, Theo dõi tri thức đa tác tử và Phân loại sửa lỗi sai.
-    \item \textbf{Kết hợp mô hình định lượng cổ điển với đa tác tử AI:} Hệ thống dùng mô hình xác suất BKT điều chỉnh theo độ khó, đường cong quên Ebbinghaus và thuật toán lặp lại ngắt quãng SM-2 làm khung tính điểm rõ ràng, kết hợp với các vòng kiểm tra chéo của tác tử ngôn ngữ để giảm khen quá đà và chống trả lời đối phó.
-    \item \textbf{Hoàn thiện hệ thống chạy ổn định trên thực tế:} Bổ sung cơ chế dự phòng nội bộ khi thiếu hoặc gián đoạn API của mô hình ngôn ngữ lớn, xây dựng lưu trữ PostgreSQL kèm lưu trực tiếp nội dung PDF trong cơ sở dữ liệu để không mất dữ liệu trên môi trường miễn phí, và xác minh toàn bộ bằng 49 bài kiểm thử tự động.
+    \item Xây dựng đồng bộ hai nhánh chức năng theo khung tác tử trong \cite{chu2025}: phía giảng viên gồm mô phỏng lớp học, chấm phản biện hai tác tử, biên tập đồ thị tri thức và theo dõi tiến độ lớp; phía sinh viên gồm gia sư ba chiến lược, trắc nghiệm thích ứng CAT, vấn đáp chẩn đoán ba tác tử và phân loại lỗi sai.
+    \item Kết hợp các mô hình định lượng minh bạch (BKT điều chỉnh theo độ khó, đường cong quên Ebbinghaus, thuật toán SM-2) với các vòng kiểm chứng của LLM để vừa giải thích được điểm số, vừa hạn chế khen quá đà và đoán mò từ khóa.
+    \item Hoàn thiện hệ thống chạy thực tế với cơ chế dự phòng ngoại tuyến khi gián đoạn API, lưu trữ bền vững trên PostgreSQL kèm tệp PDF gốc, xác minh bằng 62 ca kiểm thử tự động và đo đạc thực nghiệm trên bốn tệp PDF thật.
 \end{itemize}
 
-\section*{Bố cục báo cáo}
-Phần còn lại của báo cáo được trình bày trong bốn chương và phần kết luận. Chương 1 phân tích bài báo gốc \cite{chu2025} và tổng hợp có trích nguồn đầy đủ các kiến thức, thuật toán sử dụng. Chương 2 trình bày thiết kế hệ thống, mô hình dữ liệu và phân quyền hai chiều. Chương 3 giải thích chi tiết từng cơ chế tính toán và các quy trình đa tác tử bên trong LearnOS. Chương 4 trình bày kiến trúc triển khai đám mây và kết quả kiểm thử tự động. Cuối cùng là phần Kết luận và Tài liệu tham khảo.
+Phần còn lại của báo cáo gồm bốn chương: Chương 1 trình bày cơ sở lý thuyết, Chương 2 mô tả kiến trúc hệ thống, Chương 3 đi sâu vào thuật toán và quy trình đa tác tử, Chương 4 báo cáo triển khai và thực nghiệm, cuối cùng là Kết luận và Tài liệu tham khảo.
 
 % ---------------------------------------------------------------------
 % CHUONG 1
 % ---------------------------------------------------------------------
 \chapter{Tổng quan nghiên cứu và Cơ sở lý thuyết}
 
-Chương này phân tích những vấn đề cốt lõi được nêu trong công trình nền tảng \textit{LLM Agents for Education: Advances and Applications} \cite{chu2025}, đồng thời liệt kê rõ các kiến thức và công trình khoa học được áp dụng để xây dựng hệ thống LearnOS.
+\section{Từ chatbot đơn lẻ đến tác tử sư phạm có cấu trúc}
+Các nghiên cứu tổng hợp trong \cite{chu2025} chỉ ra rằng việc dùng một LLM đơn lẻ làm trợ lý học tập gặp năm vấn đề lớn: không có bộ nhớ dài hạn về lỗ hổng và sự suy giảm trí nhớ của từng sinh viên; dễ suy diễn sai lệch so với giáo trình chuẩn \cite{zhang2023}; đưa đáp án trực tiếp làm giảm khả năng tự suy nghĩ; dễ khen xã giao khi chấm tự luận \cite{guo2024} hoặc đánh giá nhầm sinh viên chỉ ghép từ khóa là hiểu sâu; và thiếu công cụ để giảng viên thử nghiệm giáo án hay kiểm soát học liệu AI sinh ra.
 
-\section{Hạn chế của chatbot đơn lẻ và cách tiếp cận tác tử giáo dục}
-Khi dùng một mô hình ngôn ngữ lớn thông thường như một chatbot đơn lẻ cho giáo dục, các nghiên cứu tổng hợp trong \cite{chu2025} chỉ ra năm hạn chế rõ rệt:
-\begin{enumerate}
-    \item \textbf{Thiếu bộ nhớ dài hạn về người học:} Chatbot thường chỉ đọc được đoạn hội thoại ngắn hiện tại, không biết tuần trước sinh viên đã nắm vững chủ đề nào, đang quên kiến thức nào hoặc thiếu bài nền nào.
-    \item \textbf{Rủi ro nói sai lệch tài liệu:} Hiện tượng tự suy diễn của mô hình ngôn ngữ lớn \cite{zhang2023} khiến câu trả lời nghe có vẻ chắc chắn nhưng có thể lệch định nghĩa, sai công thức hoặc không có trong giáo trình của giảng viên.
-    \item \textbf{Tạo tâm lý ỷ lại cho người học:} Nếu trợ lý AI đưa ngay lời giải chi tiết hoặc đáp án cuối cùng, sinh viên mất đi quá trình tự động não và giảm kỹ năng giải quyết vấn đề.
-    \item \textbf{Chấm điểm thiếu kiểm chứng:} Một tác tử đơn lẻ khi chấm bài tự luận hay có thói quen khen xã giao dù bài làm mới chạm bề mặt \cite{guo2024}; ngược lại, khi sinh viên trả lời tự luận ngắn, bộ chấm đơn giản dễ đánh giá nhầm là hiểu sâu chỉ vì sinh viên nhắc lại đúng vài từ khóa.
-    \item \textbf{Bỏ ngỏ phía giảng viên:} Nhiều công cụ chỉ tập trung trả lời cho sinh viên mà thiếu bước giúp thầy cô chạy thử bài giảng trước giờ dạy, nhìn tổng quan lỗ hổng của cả lớp và toàn quyền chỉnh sửa lại học liệu do AI sinh ra.
-\end{enumerate}
+Để khắc phục, khung tác tử sư phạm \cite{chu2025,weng2023} tổ chức hệ thống xoay quanh ba thành phần phối hợp: \textbf{Trí nhớ} (lưu vết học tập ngắn hạn và dài hạn), \textbf{Công cụ} (truy xuất tài liệu theo trang, tính toán định lượng) và \textbf{Lập kế hoạch} (chọn hoạt động học phù hợp năng lực). Kiến trúc được chia thành hai nhánh song song là \textit{Hỗ trợ giảng dạy} và \textit{Hỗ trợ học tập}, trong đó giảng viên luôn giữ quyền kiểm duyệt và chỉnh sửa nội dung.
 
-Để khắc phục, bài báo gốc \cite{chu2025} đề xuất mô hình \textbf{tác tử sư phạm có cấu trúc}. Theo khung thiết kế tác tử tự chủ tổng quát của Weng \cite{weng2023}, mỗi tác tử giáo dục cần ba bộ phận cốt lõi phối hợp với nhau: \textbf{Trí nhớ} để lưu vết học tập ngắn hạn và dài hạn, \textbf{Công cụ} để truy xuất tài liệu hay tính toán định lượng chính xác, và \textbf{Lập kế hoạch} để chọn bước học tiếp theo phù hợp mục tiêu. Toàn bộ hệ thống được chia thành hai nhánh hỗ trợ song song là \textbf{Hỗ trợ giảng dạy} và \textbf{Hỗ trợ học tập}, đặt an toàn sư phạm và quyền kiểm soát của con người làm nguyên tắc bắt buộc.
+\section{Các hướng nghiên cứu nền tảng được kế thừa}
+Về phía \textbf{hỗ trợ giảng dạy}, các hệ thống như CGMI \cite{jinxin2023}, Classroom Simulacra \cite{xu2025} và mô phỏng cải tiến giáo án \cite{hu2025} dùng nhiều tác tử đóng vai các nhóm sinh viên có mức nhận thức khác nhau để phát hiện điểm nghẽn trước giờ lên lớp. Ở bài toán chấm tự luận, Guo và cộng sự \cite{guo2024} tách riêng tác tử chấm nháp và tác tử phản biện (kết hợp tự phản chiếu \cite{renze2024}) nhằm cắt giảm lời khen sáo rỗng. Ngoài ra, FOKE \cite{hu2024foke} và Abu-Rasheed cùng cộng sự \cite{aburasheed2024} kết hợp LLM với đồ thị khái niệm để tổ chức lộ trình học và giải thích được đề xuất.
 
-\section{Các hướng nghiên cứu nền tảng được kế thừa trong LearnOS}
+Về phía \textbf{hỗ trợ học tập}, mô hình theo dõi tri thức Bayes (BKT) \cite{corbett1995} ước lượng xác suất hiểu từng khái niệm qua bốn tham số nền (kiến thức ban đầu, khả năng tiếp thu, xác suất đoán trúng và sơ suất). Quy luật quên theo thời gian của Ebbinghaus \cite{ebbinghaus1913} và thuật toán lặp lại ngắt quãng SM-2 \cite{wozniak1990} cung cấp cơ sở tính lịch ôn thẻ nhớ tối ưu. Các hệ thống thích ứng như OATutor \cite{pardos2023} điều chỉnh độ khó và cách gợi ý theo trình độ hiện tại, trong khi kiến trúc vấn đáp ba tác tử (\textit{Administrator--Judger--Critic}) \cite{yang2024,scarlatos2025}, kỹ thuật tự giảng lại Feynman \cite{chen2024lbt} và chẩn đoán lỗi sai \cite{zhang2025ecd} giúp đánh giá sâu hơn thay vì chỉ chấm đúng sai bề mặt.
 
-\subsection{Nhánh hỗ trợ giảng dạy}
-\begin{itemize}
-    \item \textbf{Mô phỏng lớp học trước giờ dạy:} Các nghiên cứu như CGMI \cite{jinxin2023}, Classroom Simulacra \cite{xu2025} và mô phỏng cải tiến giáo án \cite{hu2025} cho thấy việc dùng nhiều tác tử đóng vai các nhóm học sinh có trình độ và thói quen nhận thức khác nhau giúp giảng viên phát hiện sớm đoạn giảng gây rối trước khi lên lớp.
-    \item \textbf{Sinh nhận xét đánh giá hai tác tử:} Nghiên cứu của Guo và cộng sự \cite{guo2024} chỉ ra rằng tách riêng một tác tử chấm nháp và một tác tử phản biện giúp phát hiện lỗi khen quá đà, lọc bỏ suy diễn vô căn cứ và đưa ra nhận xét thực chất hơn. Cơ chế tự phản chiếu đầu ra của tác tử cũng được chứng minh giúp giảm sai sót rõ rệt \cite{renze2024}.
-    \item \textbf{Thiết kế chương trình dựa trên đồ thị tri thức:} Mô hình FOKE \cite{hu2024foke} và hệ thống gợi ý giải thích được của Abu-Rasheed và cộng sự \cite{aburasheed2024} kết hợp mô hình ngôn ngữ lớn với đồ thị khái niệm để định hướng đường đi bài học và giảm nguy cơ sai lệch thông tin.
-\end{itemize}
+\section{Khoảng trống thực tế và định hướng của LearnOS}
+Khi đặt các hướng nghiên cứu trên cạnh nhau, có thể thấy mỗi nhóm giải quyết tốt một bài toán riêng nhưng vẫn tồn tại độ vênh khi ghép thành một hệ thống lớp học thực tế. Các gia sư dựa trên LLM (như hướng đối thoại trong \cite{scarlatos2025,chen2024lbt}) linh hoạt về ngôn ngữ nhưng khó duy trì hồ sơ năng lực định lượng dài hạn; ngược lại, các mô hình theo dõi tri thức cổ điển (BKT \cite{corbett1995}, OATutor \cite{pardos2023}) minh bạch về xác suất nhưng không đọc hiểu được câu trả lời tự luận. Các khung đồ thị tri thức như FOKE \cite{hu2024foke} và \cite{aburasheed2024} tổ chức tốt quan hệ tiên quyết nhưng thường thiếu vòng khép kín sang khâu chuẩn bị giáo án của giảng viên như CGMI \cite{jinxin2023} hay chấm phản biện đa tác tử \cite{guo2024}.
 
-\subsection{Nhánh hỗ trợ học tập và theo dõi năng lực}
-\begin{itemize}
-    \item \textbf{Theo dõi tri thức Bayes:} Mô hình BKT kinh điển do Corbett và Anderson đề xuất \cite{corbett1995} mô hình hóa mức độ hiểu của người học đối với từng khái niệm như một biến xác suất được cập nhật liên tục sau mỗi lần làm bài đúng hoặc sai, dựa trên bốn tham số: kiến thức ban đầu, khả năng tiếp thu mới, xác suất đoán đúng và xác suất sơ suất.
-    \item \textbf{Đường cong quên và lặp lại ngắt quãng:} Quy luật suy giảm trí nhớ theo thời gian được Hermann Ebbinghaus chứng minh qua thực nghiệm từ cuối thế kỷ XIX \cite{ebbinghaus1913}. Trên cơ sở đó, Piotr Woźniak xây dựng thuật toán SuperMemo SM-2 \cite{wozniak1990} để tính lịch ôn tập tối ưu cho từng thẻ ghi nhớ theo mức độ dễ hay khó khi tự kiểm tra.
-    \item \textbf{Học tập thích ứng và kiểm tra theo năng lực:} Các hệ thống gia sư mở như OATutor \cite{pardos2023} và hướng dẫn theo trạng thái người học cho phép thay đổi chiến lược giảng giải cũng như độ khó bài tập bám sát trình độ hiện thời, tránh làm người yếu bị quá tải và người giỏi bị nhàm chán.
-    \item \textbf{Theo dõi tri thức qua đối thoại đa tác tử:} Yang và cộng sự \cite{yang2024} đề xuất kiến trúc ba tác tử gồm \textit{Administrator}, \textit{Judger} và \textit{Critic} phối hợp để chẩn đoán mức độ hiểu khái niệm. Scarlatos và cộng sự \cite{scarlatos2025} tiếp tục chứng minh hiệu quả của việc dùng đối thoại tự nhiên để dò ranh giới hiểu thực sự của sinh viên.
-    \item \textbf{Học bằng cách giảng lại và phát hiện lỗi sai:} Việc để sinh viên tự giảng lại kiến thức theo tinh thần phương pháp Feynman \cite{chen2024lbt} giúp bộc lộ chỗ hiểu mơ hồ nhanh hơn học thụ động. Song song đó, hướng nghiên cứu phát hiện và phân tích lỗi sai tự động \cite{zhang2025ecd} cho phép truy về nguyên nhân gốc thay vì chỉ chấm đúng sai đơn thuần.
-\end{itemize}
+Bảng \ref{tab:comparison-gap} tóm tắt ưu điểm, hạn chế của bốn hướng tiếp cận chính và vị trí kết hợp của LearnOS.
 
-\section{Tổng hợp các nguồn kiến thức áp dụng trong hệ thống}
-Bảng \ref{tab:knowledge-sources} liệt kê đầy đủ từng thành phần kiến thức trong LearnOS, bộ phận tương ứng trong mã nguồn và nguồn tài liệu khoa học chuẩn xác làm cơ sở cho thành phần đó.
-
-\begin{table}[h!]
+\begin{table}[htbp]
 \centering
-\caption{Liệt kê kiến thức sử dụng và trích nguồn trong hệ thống LearnOS}
-\label{tab:knowledge-sources}
-\renewcommand{\arraystretch}{1.18}
-\rowcolors{2}{rowtint}{white}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.8cm}}
-\toprule
-\textbf{Thành phần LearnOS} & \textbf{Kiến thức nền tảng} & \textbf{Trích nguồn tài liệu} \\
-\midrule
-Kiến trúc hai chiều Giảng viên và Học viên & Tác tử sư phạm có Trí nhớ, Công cụ và Lập kế hoạch & Chu và cộng sự, Findings of EMNLP 2025 \cite{chu2025}; Weng 2023 \cite{weng2023} \\
-Dựng sơ đồ thứ tự bài học từ giáo trình PDF & Kết hợp LLM với Đồ thị tri thức và chuẩn hóa DAG bằng NetworkX & Hu và Wang 2024 \cite{hu2024foke}; Abu-Rasheed và cộng sự 2024 \cite{aburasheed2024} \\
-Mô phỏng lớp học trước giờ dạy & Mô phỏng 3 nhóm nhận thức và tác tử Giám sát Sư phạm & Jinxin và cộng sự 2023 \cite{jinxin2023}; Xu và cộng sự 2025 \cite{xu2025}; Hu và cộng sự 2025 \cite{hu2025} \\
-Chấm và phản biện nhận xét hai tác tử & Tác tử Generator chấm nháp kết hợp tác tử Critic chống khen quá đà & Guo và cộng sự 2024 \cite{guo2024}; Renze và Guven 2024 \cite{renze2024} \\
-Ước lượng mức hiểu bài theo câu trả lời & Mô hình xác suất BKT thích ứng theo độ khó câu hỏi & Corbett và Anderson 1995 \cite{corbett1995} \\
-Tính suy giảm trí nhớ và lịch ôn thẻ nhớ & Đường cong quên theo thời gian và thuật toán lặp lại ngắt quãng SM-2 & Ebbinghaus 1913 \cite{ebbinghaus1913}; Woźniak 1990 \cite{wozniak1990} \\
-Hỏi đáp chẩn đoán ba tác tử & Phối hợp Administrator, Judger và Critic chống đoán mò từ khóa & Yang và cộng sự 2024 \cite{yang2024}; Scarlatos và cộng sự 2025 \cite{scarlatos2025} \\
-Gia sư 3 chiến lược và tự giảng lại & Dạy thích ứng theo ngưỡng hiểu, học qua giảng lại Feynman & Pardos và cộng sự 2023 \cite{pardos2023}; Chen và cộng sự 2024 \cite{chen2024lbt} \\
-Chẩn đoán lỗi và rẽ nhánh bài nền & Phân loại lỗi hổng tiên quyết, ngộ nhận, bất cẩn; trích trang PDF gốc & Zhang và cộng sự 2025 \cite{zhang2025ecd}; Zhang và cộng sự 2023 \cite{zhang2023} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Khoảng trống thực tế và định hướng cải tiến của LearnOS}
-Qua đối chiếu các nghiên cứu trên với điều kiện triển khai thực tế tại trường đại học, một số khoảng trống quan trọng vẫn còn tồn tại. Thứ nhất, nhiều hệ thống đa tác tử chỉ dùng mô hình ngôn ngữ để đoán mức hiểu bài mà chưa gắn với một công thức tính điểm định lượng minh bạch để giải thích cho cả giảng viên lẫn sinh viên. Thứ hai, các bộ công cụ trong bài báo thường nằm rời rạc từng bài toán riêng lẻ, chưa liên kết chặt dữ liệu từ khâu tải PDF của giảng viên sang lộ trình ôn tập của sinh viên. Thứ ba, khi đưa ứng dụng web lên máy chủ miễn phí trên mạng, hệ thống rất dễ bị mất dữ liệu và tệp tài liệu gốc sau khi máy chủ tạm ngủ nếu thiếu cơ chế lưu trữ bền vững.
-
-Bảng \ref{tab:comparison-gap} tóm tắt sự khác biệt giữa cách dùng chatbot truyền thống, các mô hình đơn lẻ trong nghiên cứu và hệ thống LearnOS hoàn chỉnh.
-
-\begin{table}[h!]
-\centering
-\caption{So sánh hướng tiếp cận thông thường và hệ thống LearnOS}
+\caption{Phân tích so sánh các hướng nghiên cứu nền tảng và phạm vi kế thừa của LearnOS}
 \label{tab:comparison-gap}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.16}
 \rowcolors{2}{rowtint}{white}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}p{1.35cm} >{\centering\arraybackslash}p{1.25cm} >{\centering\arraybackslash}p{1.25cm} >{\centering\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{4.1cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{3.7cm}}
 \toprule
-\textbf{Hệ thống / Hướng tiếp cận} & \textbf{Bám trang PDF} & \textbf{BKT \& Quên} & \textbf{Đa tác tử} & \textbf{Giảng viên sửa} & \textbf{Hạn chế chính} \\
+\textbf{Hướng nghiên cứu} & \textbf{Ưu điểm chính} & \textbf{Hạn chế còn tồn tại} & \textbf{Cách LearnOS kế thừa} \\
 \midrule
-Chatbot LLM thông thường & -- & -- & -- & -- & Dễ nói sai tài liệu, không theo dõi năng lực dài hạn \\
-Trợ lý chấm bài 1 tác tử & \checkmark & -- & -- & -- & Dễ khen xã giao quá đà khi sinh viên viết chung chung \\
-Hệ thống BKT cổ điển & -- & \checkmark & -- & \checkmark & Không đọc hiểu tự luận hay đối thoại Socratic \\
-\textbf{LearnOS} & \checkmark & \checkmark & \checkmark & \checkmark & Kết hợp định lượng minh bạch, đa tác tử kiểm chứng và lưu bền trên PostgreSQL \\
+Gia sư hội thoại LLM \cite{chu2025,chen2024lbt} & Đối thoại linh hoạt, giải thích tự nhiên theo ngữ cảnh & Dễ lệch giáo trình \cite{zhang2023}, không lưu tiến độ dài hạn & Gia sư 3 chiến lược kèm trích dẫn trang PDF gốc \\
+Theo dõi tri thức định lượng \cite{corbett1995,ebbinghaus1913,wozniak1990} & Điểm nắm vững và lịch ôn rõ ràng, dễ giải thích & Không phân tích được tự luận hay ngộ nhận ngôn ngữ & BKT mở rộng theo độ khó, mô hình quên và SM-2 rút gọn \\
+Đồ thị tri thức giáo dục \cite{hu2024foke,aburasheed2024} & Biểu diễn rõ thứ tự tiên quyết, hỗ trợ gợi ý lộ trình & Cần chuẩn hóa chu trình và công cụ giảng viên chỉnh sửa & Tự động trích xuất, bẻ vòng lặp DAG bằng NetworkX \\
+Đa tác tử phản biện và mô phỏng \cite{jinxin2023,guo2024,yang2024} & Giảm khen quá đà, kiểm chứng câu trả lời sâu hơn & Tăng độ trễ, phụ thuộc API và dễ đánh giá gắt & Mô phỏng lớp, chấm 2 tác tử, vấn đáp 3 tác tử kèm dự phòng nội bộ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -456,12 +409,12 @@ LearnOS phục vụ ba nhóm tài khoản rõ ràng nhằm tách biệt dữ li�
     \item \textbf{Học viên:} Chỉ xem và học được những lớp học phần mà mình đã được ghi danh chính thức. Tài khoản học viên mới tự đăng ký luôn bắt đầu với danh sách lớp trống và không thể truy cập bất kỳ đường dẫn API quản trị hay học liệu của lớp khác.
 \end{itemize}
 
-Trên giao diện web, tài khoản quản trị hoặc giảng viên có thêm nút chuyển nhanh sang chế độ \textbf{Xem giao diện Học viên} để kiểm tra ngay trải nghiệm học bài của sinh viên sau khi vừa cập nhật giáo trình hay câu hỏi, mà không cần đăng xuất. Toàn bộ thống kê ở danh sách sinh viên và biểu đồ Radar lớp học đều lọc nghiêm ngặt theo vai trò học viên thực tế, nên việc giảng viên xem thử bài giảng hoàn toàn không làm sai lệch điểm số chung của lớp.
+Tài khoản quản trị và giảng viên có thể chuyển nhanh sang chế độ xem giao diện học viên để kiểm tra bài giảng sau khi cập nhật; dữ liệu thống kê lớp học luôn lọc theo vai trò sinh viên thực tế để không bị nhiễu.
 
 \section{Kiến trúc tổng thể ba tầng}
 Hệ thống được thiết kế theo kiến trúc ba tầng tách bạch, được minh họa tại Hình \ref{fig:system-arch}. Giao diện người dùng xây dựng bằng React và Vite giao tiếp qua API REST và luồng sự kiện SSE với máy chủ FastAPI. Tại tầng xử lý trung tâm, sáu cụm API điều phối chín bộ xử lý chuyên trách. Khi có khóa Gemini API hợp lệ, hệ thống khai thác sức mạnh hiểu ngữ nghĩa của mô hình ngôn ngữ lớn; ngược lại, khi không có mạng hoặc gặp giới hạn hạn mức gọi API, hệ thống tự động chuyển về bộ xử lý dự phòng nội bộ bám sát nội dung PDF đã tách trang.
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
@@ -490,7 +443,7 @@ Hệ thống được thiết kế theo kiến trúc ba tầng tách bạch, đ�
 
 Tầng cơ sở dữ liệu bao gồm \textbf{16 bảng} liên kết chặt chẽ bằng khóa ngoại và ràng buộc xóa dây chuyền khi cần thiết. Bảng \ref{tab:db-schema} tổng hợp vai trò của từng nhóm bảng trong hệ thống.
 
-\begin{table}[h!]
+\begin{table}[htbp]
 \centering
 \caption{Tổng hợp 16 bảng trong cơ sở dữ liệu của LearnOS}
 \label{tab:db-schema}
@@ -509,14 +462,8 @@ Phiên và Lượt thi & \texttt{login\_sessions}, \texttt{assessment\_attempts}
 \end{tabular}
 \end{table}
 
-\section{An toàn sư phạm, kiểm soát phiên và tính bền vững dữ liệu}
-LearnOS áp dụng đồng thời bốn lớp bảo vệ nhằm bảo đảm hệ thống vận hành tin cậy trong môi trường lớp học thật:
-\begin{enumerate}
-    \item \textbf{Bảo mật phiên làm việc và chống lộ đáp án:} Mật khẩu người dùng được băm bằng thuật toán \texttt{scrypt} kèm muối ngẫu nhiên riêng cho từng tài khoản. Mã phiên đăng nhập được lưu bằng giá trị băm SHA-256 trong bảng \texttt{login\_sessions}, giúp thu hồi phiên ngay khi đăng xuất hoặc đổi mật khẩu. Đối với bài kiểm tra nhanh và bài thi thử, danh sách phương án được xáo trộn trước khi gửi xuống trình duyệt còn khóa đáp án chỉ nằm ở bảng \texttt{assessment\_attempts} trên máy chủ, ngăn chặn gian lận đọc đáp án từ mã nguồn mạng và khóa cứng tránh nộp trùng một lượt thi nhiều lần.
-    \item \textbf{Khởi tạo sạch không dữ liệu mẫu:} Trên môi trường triển khai thực tế, cờ cấu hình \texttt{AUTO\_SEED\_DEMO} được đặt là tắt. Khi khởi động lần đầu trên cơ sở dữ liệu trống, hệ thống chỉ tạo duy nhất một tài khoản quản trị viên mặc định và hoàn toàn không nạp khóa học giả hay nút dùng thử nhanh, giúp môi trường làm việc sạch sẽ ngay từ đầu.
-    \item \textbf{Nâng cấp cơ sở dữ liệu PostgreSQL:} Trên máy cá nhân, hệ thống mặc định dùng SQLite để chạy nhanh không cần cài đặt. Khi đưa lên đám mây, hệ thống chuyển sang PostgreSQL thông qua trình điều khiển bất đồng bộ \texttt{asyncpg}. Toàn bộ các cột thời gian trong 11 tệp mô hình dữ liệu được nâng cấp sang kiểu có múi giờ \texttt{DateTime(timezone=True)} để tương thích chặt chẽ với PostgreSQL; đồng thời bộ cấu hình tự động chuẩn hóa tiền tố kết nối, xử lý chứng chỉ bảo mật SSL, tắt bộ đệm câu lệnh khi đi qua cổng chia sẻ kết nối \textit{pooler} và bật chế độ kiểm tra sống \texttt{pool\_pre\_ping} để không bị rớt kết nối sau thời gian nghỉ.
-    \item \textbf{Lưu tệp PDF gốc bền vững trong CSDL:} Trên các gói máy chủ miễn phí như Render, ổ đĩa cục bộ của thùng chứa bị xóa sạch mỗi khi máy chủ ngủ hoặc cập nhật mã nguồn mới. Do đó, ngoài việc lưu tệp đệm trên đĩa, LearnOS bổ sung hai cột \texttt{file\_size} và \texttt{file\_data} kiểu nhị phân \texttt{BYTEA} ngay trong bảng \texttt{documents}. Cột nhị phân này được đánh dấu tải chậm (\textit{deferred}) để khi liệt kê tài liệu hoặc cho AI đọc chữ sẽ không tốn băng thông tải cả tệp nhị phân; chỉ khi người dùng bấm mở xem trực tiếp trang PDF gốc và tệp trên đĩa không còn, máy chủ mới đọc \texttt{file\_data} từ PostgreSQL trả thẳng về trình duyệt.
-\end{enumerate}
+\section{An toàn sư phạm và kiểm soát phiên làm việc}
+Ở tầng xác thực và kiểm tra đánh giá, LearnOS áp dụng hai lớp bảo vệ chính. Mật khẩu người dùng được băm bằng \texttt{scrypt} kèm muối riêng cho từng tài khoản, còn mã phiên đăng nhập lưu dưới dạng băm SHA-256 trong bảng \texttt{login\_sessions} để thu hồi ngay khi đăng xuất hoặc đổi mật khẩu. Đối với bài kiểm tra nhanh và thi thử, phương án trả lời được xáo trộn trước khi gửi xuống trình duyệt, trong khi khóa đáp án giữ tại bảng \texttt{assessment\_attempts} trên máy chủ nhằm hạn chế lộ đáp án từ lưu lượng mạng và chặn nộp trùng một lượt thi. Các cấu hình triển khai khởi tạo sạch và lưu trữ bền vững PostgreSQL được trình bày chi tiết ở Chương 4.
 
 % ---------------------------------------------------------------------
 % CHUONG 3
@@ -526,18 +473,11 @@ LearnOS áp dụng đồng thời bốn lớp bảo vệ nhằm bảo đảm h�
 Chương này giải thích chi tiết từng công thức toán học, quy tắc điều phối và chuỗi phối hợp đa tác tử đang chạy trực tiếp trong các tệp xử lý của LearnOS.
 
 \section{Trích xuất PDF theo số trang và chuẩn hóa Đồ thị tri thức}
-Khi giảng viên tải tài liệu bài giảng lên lớp học, dịch vụ phân tích dùng thư viện \texttt{pypdf} đọc từng trang và gắn dấu phân trang tường minh theo dạng chuẩn trước khi gộp toàn văn. Điều này cho phép mọi công cụ tìm kiếm trích đoạn về sau biết chính xác một đoạn kiến thức nằm ở tệp nào và trang số mấy. Ngoài ra, bộ trích xuất dự phòng còn lọc ký tự lỗi phông chữ cũ thường gặp trong các slide tiếng Việt lâu năm.
+Khi giảng viên tải giáo trình PDF lên lớp, dịch vụ phân tích dùng \texttt{pypdf} tách văn bản theo từng trang kèm đánh dấu số trang tường minh (đồng thời lọc ký tự lỗi phông cũ ở slide tiếng Việt) để mọi công cụ truy xuất về sau xác định đúng vị trí trích dẫn.
 
-Để dựng sơ đồ thứ tự bài học từ văn bản đã tách trang, động cơ trích xuất rút ra tối đa 12 đến 15 khái niệm trọng tâm cùng các cạnh phụ thuộc tiên quyết và điểm tin cậy của từng cạnh. Tiếp đó, bộ kiểm định đồ thị dùng thư viện NetworkX thực hiện năm bước chuẩn hóa thể hiện trên Hình \ref{fig:dag-pipeline}:
-\begin{enumerate}
-    \item Loại bỏ các cạnh nối tới khái niệm không tồn tại và loại bỏ cạnh tự nối vào chính nó.
-    \item Dựng đồ thị có hướng bằng \texttt{DiGraph}.
-    \item Kiểm tra điều kiện không chu trình. Nếu phát hiện vòng lặp phụ thuộc, thuật toán quét danh sách các chu trình sơ cấp và gỡ bỏ cạnh có điểm tin cậy thấp nhất cho đến khi đồ thị hoàn toàn không còn vòng lặp.
-    \item Sắp xếp thứ tự học tự nhiên từ khái niệm gốc đến khái niệm nâng cao bằng thuật toán sắp xếp tô-pô.
-    \item Tính bậc ra của mỗi đỉnh để phát hiện các khái niệm nút thắt có nhiều bài sau phụ thuộc vào.
-\end{enumerate}
+Từ văn bản đã tách trang, động cơ đồ thị rút ra tối đa 12--15 khái niệm trọng tâm cùng các cạnh phụ thuộc tiên quyết và điểm tin cậy. Bộ kiểm định đồ thị dùng NetworkX (Hình \ref{fig:dag-pipeline}) lọc bỏ cạnh lỗi hoặc tự nối, dựng đồ thị có hướng \texttt{DiGraph}, lặp bẻ cạnh có điểm tin cậy thấp nhất trên các chu trình cho tới khi đạt chuẩn DAG, rồi sắp xếp tô-pô và tính bậc ra $d^+$ nhằm phát hiện các khái niệm nút thắt. Giảng viên vẫn giữ quyền chỉnh sửa trực tiếp các đỉnh và cạnh trên giao diện đồ thị.
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
@@ -561,10 +501,8 @@ Khi giảng viên tải tài liệu bài giảng lên lớp học, dịch vụ p
 \label{fig:dag-pipeline}
 \end{figure}
 
-Bên cạnh trích xuất tự động, giảng viên hoàn toàn chủ động sửa đồ thị trên giao diện trực quan. Khi xóa một tài liệu PDF, hệ thống hỏi rõ giảng viên có muốn xóa sạch luôn toàn bộ khái niệm, câu hỏi, thẻ nhớ và tiến độ học cũ của riêng lớp đó hay không để tránh lẫn kiến thức cũ với giáo trình mới.
-
-\section{Theo dõi mức độ nắm vững BKT thích ứng theo độ khó}
-Mỗi cặp học viên và khái niệm được lưu trong bảng \texttt{learner\_states} với giá trị xác suất hiểu bài $L_t \in [0.01, 0.99]$, giá trị mặc định ban đầu khi chưa học là $P(L_0) = 0.10$. Điểm cải tiến của LearnOS so với mô hình BKT chuẩn \cite{corbett1995} là tự động điều chỉnh ba tham số đoán mò $G$, sơ suất $S$ và tiếp thu $T$ theo độ khó $d$ của từng câu hỏi được kẹp trong đoạn $[0.1, 0.9]$:
+\section{Theo dõi mức độ nắm vững bằng BKT mở rộng theo độ khó}
+Mỗi cặp học viên và khái niệm được lưu trong bảng \texttt{learner\_states} với xác suất hiểu bài $L_t \in [0.01, 0.99]$, giá trị khởi tạo mặc định là $P(L_0) = 0.10$. Thay vì giữ cố định ba tham số đoán mò $G$, sơ suất $S$ và tiếp thu $T$ như trong BKT nguyên bản \cite{corbett1995}, LearnOS thiết kế một biến thể mở rộng dạng \textit{heuristic} điều chỉnh các tham số này theo độ khó $d \in [0.1, 0.9]$ của câu hỏi (do giảng viên nhập hoặc bộ sinh câu hỏi gán khi khởi tạo ngân hàng câu hỏi):
 
 \begin{align}
 G(d) &= \max\big(0.08,\; 0.25 \cdot (1.2 - 0.6d)\big), \label{eq:bkt-guess} \\
@@ -572,7 +510,7 @@ S(d) &= \min\big(0.18,\; \max(0.05,\; 0.05 + 0.12d)\big), \label{eq:bkt-slip} \\
 T(d) &= \min\big(0.22,\; \max(0.08,\; 0.10 + 0.10d)\big). \label{eq:bkt-transit}
 \end{align}
 
-Ý nghĩa thực tế của ba công thức này rất dễ hiểu: khi câu hỏi càng khó, khả năng sinh viên đoán bừa trúng giảm xuống, xác suất lỡ tay tính nhầm tăng nhẹ, đồng thời nếu làm đúng câu khó thì điểm tiếp thu kiến thức được cộng cao hơn. Sau khi có kết quả làm bài đúng hoặc sai, xác suất hiểu bài được cập nhật qua bước suy luận Bayes và bước chuyển trạng thái học tập:
+Khi độ khó $d$ tăng từ $0.1$ lên $0.9$, tham số $G(d)$ giảm từ $0.285$ xuống $0.165$, phản ánh khả năng trả lời đúng nhờ đoán ngẫu nhiên giảm dần ở câu khó. Ngược lại, $S(d)$ tăng từ $0.062$ lên $0.158$ và $T(d)$ tăng từ $0.11$ lên $0.19$, thể hiện giả định rằng câu hỏi phức tạp dễ phát sinh sơ suất hơn nhưng mang lại lượng thông tin tiếp thu cao hơn khi người học giải đúng. Các hệ số tuyến tính $(0.6, 0.12, 0.10)$ là cấu hình thiết kế ban đầu được chọn để giữ giá trị tham số trong miền hợp lý của BKT chuẩn; việc hiệu chỉnh các hệ số này bằng dữ liệu lịch sử làm bài quy mô lớn sẽ được thực hiện ở giai đoạn triển khai lớp học thật. Sau mỗi quan sát đúng ($Y=1$) hoặc sai ($Y=0$), xác suất hiểu bài được cập nhật theo quy tắc Bayes và bước chuyển trạng thái:
 
 \begin{equation}
 \begin{aligned}
@@ -589,8 +527,8 @@ L_t = P(L_t \mid Y) + \big(1 - P(L_t \mid Y)\big)T.
 
 Riêng đối với các bài tự luận như tự giảng lại theo phương pháp Feynman hoặc vấn đáp chẩn đoán ba tác tử, vì người học tự viết bằng lời nên rất khó khoanh bừa, hệ thống sử dụng ngưỡng đoán mò thấp $G \in [0.06, 0.10]$ để ghi nhận mức tăng xác suất tương xứng với công sức lập luận.
 
-\section{Mô hình suy giảm trí nhớ và lịch ôn thẻ SM-2}
-Một người từng đạt điểm nắm vững cao vẫn sẽ quên dần nếu bỏ bẵng không ôn lại. Dựa trên quy luật đường cong quên của Ebbinghaus \cite{ebbinghaus1913}, LearnOS tách bạch điểm làm chủ gốc $L_t$ và điểm làm chủ hiệu dụng $\hat{M}(t)$ ở thời điểm hiện tại thông qua tỷ lệ lưu giữ $R(\Delta t)$:
+\section{Mô hình suy giảm trí nhớ và biến thể rút gọn của SM-2}
+Một người học từng đạt điểm nắm vững cao vẫn có thể suy giảm khả năng nhớ lại nếu không ôn tập định kỳ. Lấy cảm hứng từ quy luật quên theo thời gian của Ebbinghaus \cite{ebbinghaus1913}, LearnOS sử dụng một mô hình suy giảm dạng hàm mũ để tách bạch điểm làm chủ gốc $L_t$ và điểm làm chủ hiệu dụng $\hat{M}(t)$ thông qua tỷ lệ lưu giữ $R(\Delta t)$:
 
 \begin{equation}
 R(\Delta t) = \exp\!\left(-\frac{\Delta t}{S_c \cdot (1 + \alpha \cdot n_{\text{rep}})}\right), \qquad
@@ -598,40 +536,39 @@ R(\Delta t) = \exp\!\left(-\frac{\Delta t}{S_c \cdot (1 + \alpha \cdot n_{\text{
 \label{eq:decay}
 \end{equation}
 
-Trong đó $\Delta t$ là số ngày trôi qua kể từ lần ôn tập gần nhất, độ bền trí nhớ cơ sở $S_c = 2.0$ ngày, hệ số củng cố sau mỗi lần ôn là $\alpha = 0.5$ và $n_{\text{rep}}$ là số lần đã thực hành khái niệm. Công thức cho thấy một tính chất quan trọng: mỗi khi người học ôn lại, $n_{\text{rep}}$ tăng làm mẫu số tăng theo, tức đường cong quên thoải dần và kiến thức giữ được lâu hơn. Khi tỷ lệ lưu giữ $R(\Delta t)$ tụt xuống dưới ngưỡng $0.70$ đối với khái niệm từng học với $L_t \ge 0.30$, hệ thống bật cờ cảnh báo nguy cơ quên.
+Trong đó $\Delta t$ là số ngày trôi qua kể từ lần ôn tập gần nhất, độ bền trí nhớ cơ sở $S_c = 2.0$ ngày, hệ số củng cố sau mỗi lần ôn là $\alpha = 0.5$ và $n_{\text{rep}}$ là số lần đã thực hành khái niệm. Khi $n_{\text{rep}}$ tăng sau mỗi phiên ôn, mẫu số tăng theo làm tốc độ suy giảm chậm lại. Nếu tỷ lệ lưu giữ $R(\Delta t) < 0.70$ đối với khái niệm từng đạt $L_t \ge 0.30$, hệ thống bật cờ cảnh báo nguy cơ quên ở cấp độ khái niệm.
 
-Song song với cấp độ khái niệm, ở cấp độ từng thẻ ghi nhớ, nội dung thẻ được trích từ các đoạn PDF tương ứng của khái niệm và chia thành năm nhóm gồm định nghĩa, công thức, trực giác, điểm dễ nhầm và ứng dụng. Mỗi khi học viên tự đánh giá mức nhớ theo ba nút, hệ thống cập nhật khoảng cách ngày ôn lại tiếp theo $I$ và hệ số dễ nhớ $EF$ theo biến thể thuật toán SM-2 \cite{wozniak1990}:
+Ở cấp độ chi tiết hơn là từng thẻ ghi nhớ, thay vì giữ nguyên thang chấm $0\text{--}5$ của SM-2 nguyên bản \cite{wozniak1990}, LearnOS áp dụng một biến thể rút gọn với ba mức tự đánh giá tương ứng để thao tác nhanh hơn khi ôn tập, cập nhật khoảng cách ngày ôn $I$ và hệ số dễ nhớ $EF$:
 \begin{itemize}
-    \item \textbf{Chưa nhớ:} Đặt lại số lần nhớ liên tiếp về $0$, hẹn ôn lại sau $1$ ngày và giảm hệ số dễ nhớ $EF$ đi $0.2$, giữ sàn tối thiểu $1.3$. Đồng thời ghi nhận quan sát âm vào điểm BKT.
-    \item \textbf{Tạm ổn:} Tăng số lần nhớ liên tiếp thêm $1$; nếu là lần đầu thì hẹn ôn lại sau $3$ ngày, các lần sau nhân với hệ số $EF$.
-    \item \textbf{Đã nhớ rõ:} Tăng hệ số dễ nhớ $EF$ thêm $0.15$ tối đa $3.0$; hẹn ôn sau $7$ ngày ở lần đầu và nhân thêm $1.3 \cdot EF$ ở các lần tiếp theo, đồng thời đồng bộ tăng điểm nắm vững BKT của khái niệm đó.
+    \item \textbf{Chưa nhớ} (tương đương mức thấp trong SM-2): Đặt lại số lần nhớ liên tiếp về $0$, hẹn ôn lại sau $1$ ngày và giảm $EF$ đi $0.2$ (sàn $1.3$), đồng thời ghi nhận một quan sát âm về BKT của khái niệm.
+    \item \textbf{Tạm ổn} (mức trung bình): Tăng số lần nhớ liên tiếp thêm $1$; hẹn ôn sau $3$ ngày ở lần đầu và nhân với $EF$ ở các lần sau.
+    \item \textbf{Đã nhớ rõ} (mức cao): Tăng $EF$ thêm $0.15$ (trần $3.0$); hẹn ôn sau $7$ ngày ở lần đầu và nhân $1.3 \cdot EF$ ở các lần sau, đồng thời ghi nhận quan sát dương vào BKT.
 \end{itemize}
 
-\section{Chẩn đoán lỗi sai và trắc nghiệm thích ứng CAT}
-Khi làm trắc nghiệm thích ứng, hệ thống không coi mọi câu trả lời sai đều giống nhau. Bộ phân tích lỗi dựa trên tinh thần các nghiên cứu chẩn đoán sai lầm nhận thức \cite{zhang2025ecd} xếp câu trả lời sai vào đúng một trong ba nhóm sau:
-\begin{enumerate}
-    \item \textbf{Hổng kiến thức tiên quyết:} Người học chọn sai ở phần phụ thuộc trực tiếp vào một khái niệm đi trước trên đồ thị bài học.
-    \item \textbf{Ngộ nhận bản chất:} Hiểu nhầm cơ chế hoạt động, chiều suy luận hoặc điều kiện áp dụng của ngay khái niệm đang học.
-    \item \textbf{Bất cẩn:} Nắm được hướng đúng nhưng đọc vội câu hỏi hoặc nhầm phép tính nhỏ.
-\end{enumerate}
+Hai cơ chế này bổ trợ chứ không chồng chéo nhau: mô hình suy giảm hàm mũ ở \texttt{learner\_states} vận hành ở cấp khái niệm để cảnh báo trên đồ thị tri thức và ưu tiên trong lộ trình học, còn biến thể SM-2 ở \texttt{flashcard\_progress} điều phối ngày đến hạn cho từng thẻ cụ thể thuộc khái niệm đó và đồng bộ ngược kết quả ôn về BKT.
 
-Dựa trên kết quả phân loại lỗi kết hợp với điểm nắm vững hiện tại, bộ điều phối câu hỏi thích ứng CAT chọn câu tiếp theo theo bốn nhánh ưu tiên:
+\section{Chẩn đoán lỗi sai và lựa chọn câu hỏi thích ứng theo luật}
+Khi học viên làm trắc nghiệm, bộ phân tích lỗi dựa theo hướng nghiên cứu chẩn đoán sai lầm nhận thức \cite{zhang2025ecd} phân loại câu trả lời sai vào một trong ba nhóm: hổng kiến thức tiên quyết (sai ở phần phụ thuộc trực tiếp vào khái niệm đi trước trên đồ thị DAG), ngộ nhận bản chất (hiểu nhầm cơ chế hoặc điều kiện áp dụng) và bất cẩn (đọc vội hoặc nhầm phép tính nhỏ).
+
+Dựa trên kết quả phân loại lỗi kết hợp điểm nắm vững hiện tại, hệ thống triển khai cơ chế \textbf{lựa chọn câu hỏi thích ứng dựa trên luật} (\textit{Rule-based Adaptive Question Selection}), theo định hướng của CAT nhưng chưa sử dụng mô hình tâm trắc học IRT đầy đủ. Bộ điều phối chọn câu tiếp theo theo bốn nhánh ưu tiên:
 \begin{itemize}
-    \item \textbf{Nhánh cứu trợ tiên quyết:} Nếu vừa trả lời sai do hổng kiến thức tiên quyết, hệ thống tạm thời rẽ sang lấy một câu hỏi thuộc khái niệm gốc nghi ngờ làm người học vướng, kiểm tra xong rồi mới quay lại khái niệm chính.
-    \item \textbf{Nhánh thử thách nâng cao:} Nếu vừa trả lời đúng với điểm hiểu $\ge 0.60$ hoặc điểm hiện tại đạt $\ge 0.75$, hệ thống chọn câu hỏi chưa làm có độ khó cao từ $0.65$ trở lên.
-    \item \textbf{Nhánh củng cố nền tảng:} Nếu vừa làm sai hoặc điểm hiểu đang dưới $0.45$, hệ thống hạ độ khó xuống mức $d \le 0.60$ để người học nắm lại phần cơ bản.
-    \item \textbf{Nhánh cân bằng chuẩn:} Trong các trường hợp còn lại, hệ thống chọn câu hỏi có độ khó gần với mức năng lực hiện tại nhất trong đoạn $[0.3, 0.9]$.
+    \item \textbf{Nhánh cứu trợ tiên quyết:} Nếu vừa sai do hổng tiên quyết, tạm thời chuyển sang một câu thuộc khái niệm gốc liên quan trước khi quay lại khái niệm chính.
+    \item \textbf{Nhánh thử thách nâng cao:} Nếu vừa trả lời đúng với $L_t \ge 0.60$ hoặc điểm hiện tại đạt $\ge 0.75$, chọn câu chưa làm có độ khó $d \ge 0.65$.
+    \item \textbf{Nhánh củng cố nền tảng:} Nếu vừa làm sai hoặc $L_t < 0.45$, hạ độ khó xuống $d \le 0.60$ để củng cố kiến thức cơ bản.
+    \item \textbf{Nhánh cân bằng:} Trong các trường hợp còn lại, chọn câu có độ khó gần mức nắm vững hiện tại nhất trong đoạn $[0.3, 0.9]$.
 \end{itemize}
 
 \section{Hoạch định lộ trình học theo quỹ thời gian}
-Để trả lời câu hỏi thực tế của sinh viên là hôm nay nên học bài nào trong quỹ thời gian rảnh $B$ từ $15$ đến $180$ phút, LearnOS chấm điểm ưu tiên cho từng khái niệm theo bốn yếu tố: mức thiếu hụt kiến thức, số khái niệm phía sau đang bị nó chặn trên đồ thị DAG, mức suy giảm trí nhớ và trọng số quan trọng $w$ của bài học:
+Để sắp xếp danh sách bài học trong quỹ thời gian rảnh $B \in [15, 180]$ phút, LearnOS chấm điểm ưu tiên cho từng hành động ứng viên theo bốn yếu tố cùng trọng số heuristic khởi đầu $(0.35, 0.30, 0.25, 0.10)$:
 
 \begin{equation}
 \text{Priority} = 0.35\,(1 - \hat{M}) + 0.30\,\text{Bottleneck} + 0.25\,(1 - R(\Delta t)) + 0.10\,\frac{w}{2} + \text{Bonus}.
 \label{eq:recommendation}
 \end{equation}
 
-Hệ thống sinh ra tối đa bốn loại hành động tương ứng với trạng thái từng khái niệm gồm: ưu tiên cao nhất cho ôn lại khái niệm tiên quyết bị hổng nếu đang chặn các bài sau với thời lượng dự kiến $15$ phút, ôn củng cố chống quên nếu tỷ lệ lưu giữ dưới $70\%$ với thời lượng $10$ phút, luyện tập vận dụng nếu đang ở mức trung bình khá và tiên quyết đã thông với thời lượng $20$ phút, hoặc học bài mới khi các khái niệm đi trước đều đã đạt tối thiểu $0.50$ với thời lượng $25$ phút. Sau khi sắp xếp giảm dần theo điểm ưu tiên, thuật toán tham lam xếp lịch chọn các hành động sao cho tổng thời gian dự kiến nằm gọn trong quỹ thời gian $B$ phút, mỗi hành động đều đi kèm lý giải bằng tiếng Việt rõ ràng vì sao được đề xuất.
+Trong đó, các thành phần được chuẩn hóa cụ thể trong mã nguồn như sau: mức thiếu hụt kiến thức $1 - \hat{M} \in [0, 1]$; chỉ số nút thắt $\text{Bottleneck} = \min(1.0,\, d^+/3)$ với $d^+$ là bậc ra (số khái niệm phía sau phụ thuộc trực tiếp) đối với hành động ôn tiên quyết, và đặt bằng $0.20$ đối với hành động ôn chống quên; trọng số quan trọng $w \in [0.5, 2.0]$ được chuẩn hóa qua $w/2 \in [0.25, 1.0]$; còn hệ số cộng thưởng $\text{Bonus}$ nhận giá trị $0.35 + 0.10\,\min(3,\, n_{\text{wrong}})$ khi ôn khái niệm tiên quyết bị hổng ($n_{\text{wrong}}$ là số lỗi sai gần đây) và $0.40$ khi kích hoạt cảnh báo quên.
+
+Ví dụ, một khái niệm tiên quyết có $\hat{M}=0.35$, $d^+=2$ ($\text{Bottleneck}=0.6667$), $R(\Delta t)=0.80$, $w=1.5$ và $n_{\text{wrong}}=2$ ($\text{Bonus}=0.55$) đạt $\text{Priority}=1.1025$. Sau khi xếp hạng bốn nhóm hành động (ôn tiên quyết 15 phút, chống quên 10 phút, luyện tập 20 phút, học mới 25 phút), thuật toán tham lam chọn các mục ưu tiên cao nhất trong giới hạn quỹ thời gian $B$ phút kèm lý giải bằng tiếng Việt.
 
 \section{Các quy trình đa tác tử cho giảng viên và học viên}
 
@@ -649,7 +586,7 @@ Quy trình hai tác tử theo thiết kế của Guo và cộng sự \cite{guo20
 
 Sau bước chấm nháp, \textbf{Tác tử 2} đóng vai phản biện và kiểm chứng: đối chiếu lại trực tiếp các đoạn trích PDF gốc của môn học, kiểm tra xem Tác tử 1 có đang khen quá đà khi bài viết thực chất quá ngắn hoặc thiếu mạch giải thích nguyên nhân hay không. Nếu phát hiện lỗi khen quá mức hoặc câu phát biểu sai bản chất, Tác tử 2 chủ động hạ điểm tương ứng, bật cờ hiệu chỉnh và viết một câu hỏi gợi mở để người học tự sửa bài chứ không chép đáp án mẫu.
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
@@ -676,12 +613,12 @@ Sau bước chấm nháp, \textbf{Tác tử 2} đóng vai phản biện và ki�
 \begin{enumerate}
     \item \textbf{Administrator:} Đọc điểm nắm vững hiệu dụng của học viên đối với khái niệm đang xét để chọn đúng một trong ba tầng câu hỏi. Khi điểm hiệu dụng dưới $40\%$, hệ thống hỏi về bản chất nền tảng và sự liên kết với bài tiên quyết; khi từ $40\%$ đến dưới $75\%$, câu hỏi xoáy vào cơ chế nhân quả khi thay đổi tham số hoặc điều kiện đầu vào; khi đạt từ $75\%$ trở lên, câu hỏi thử thách về điều kiện giới hạn và trường hợp ngoại lệ.
     \item \textbf{Judger:} Đọc hiểu câu trả lời bằng lời của học viên, đối chiếu với tài liệu PDF gốc và đề xuất một trong năm mức nhận thức gồm hiểu vững kèm điều kiện biên, hiểu đúng bản chất, hiểu một phần còn mơ hồ, hổng kiến thức tiên quyết hoặc ngộ nhận cơ chế.
-    \item \textbf{Critic:} Đóng vai trò thẩm định lại quyết định của Judger để đảm bảo công bằng. Trong chế độ phân tích quy tắc, nếu câu trả lời dài dưới $16$ từ hoặc dài dưới $28$ từ nhưng không có từ ngữ giải thích lý do hay cách hoạt động dù có liệt kê nhiều thuật ngữ chuyên ngành, Critic buộc phải hạ một bậc đánh giá xuống mức hiểu một phần để ngăn việc chép từ khóa đánh lừa máy chấm. Ngược lại, nếu học viên dùng từ ngữ đời thường bình dân nhưng dài từ $32$ từ trở lên, có mạch lập luận nhân quả rõ kèm ví dụ đúng, Critic sẵn sàng nâng mức đánh giá lên hiểu đúng bản chất.
+    \item \textbf{Critic:} Thẩm định lại đánh giá của Judger theo hai chế độ tách biệt. Ở chế độ kết nối Gemini, Critic đánh giá trực tiếp tính hợp lý về mặt ngữ nghĩa, kiểm tra quan hệ nhân quả và đối chiếu trích đoạn PDF để phát hiện nhồi từ khóa hoặc ngộ nhận ẩn. Ở chế độ dự phòng ngoại tuyến (không có LLM), Critic dùng bộ luật heuristic kết hợp từ nối nhân quả và độ dài như một tín hiệu phụ để hạ bậc câu ghép từ khóa rời rạc hoặc nâng bậc câu giải thích bình dân đúng bản chất (chi tiết ngưỡng tham số công khai tại \href{\RepoURL/blob/main/backend/app/engines/pedagogical_agents_engine.py}{\texttt{pedagogical\_agents\_engine.py}}).
 \end{enumerate}
 
 Kết quả sau cùng được quy đổi về độ khó và tham số BKT tương ứng để cập nhật điểm nắm vững của học viên đồng thời lưu toàn bộ vết suy luận của ba tác tử phục vụ minh bạch hóa đánh giá.
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
@@ -708,7 +645,7 @@ Kết quả sau cùng được quy đổi về độ khó và tham số BKT tư�
 \subsection{Gia sư đối thoại truyền phát trực tiếp và Thi thử tự bổ sung đề}
 Trong chế độ Gia sư AI, hệ thống tự động chọn một trong ba phong cách giảng tùy theo điểm nắm vững: giải thích trực giác kèm ví dụ nhỏ khi điểm dưới $40\%$, dẫn dắt từng bước bằng câu hỏi gợi mở Socratic khi trong khoảng $40\%$ đến dưới $75\%$, và thảo luận các trường hợp ngoại lệ, phản ví dụ khi đạt từ $75\%$ trở lên. Dữ liệu trả lời được truyền phát liên tục qua giao thức SSE kết hợp đồng hồ đo thời gian phản hồi để người học thấy chữ xuất hiện ngay tức thì thay vì phải chờ đợi toàn bài. Mọi câu trả lời học thuật đều kèm thẻ trích dẫn số trang để bấm mở xem thẳng trang PDF tương ứng. Lưu ý rằng việc trò chuyện hỏi đáp thông thường chỉ hỗ trợ hiểu bài chứ không cộng khống điểm năng lực; điểm BKT chỉ tăng khi học viên hoàn thành các bài kiểm tra hoặc vấn đáp thực chất.
 
-Ở mục Thi thử tổng hợp, học viên chọn cấu hình từ $15$ phút $10$ câu đến $60$ phút $40$ câu, mặc định là $30$ phút $20$ câu. Nếu ngân hàng câu hỏi hiện có của lớp chưa đủ số lượng câu theo yêu cầu bài thi, máy chủ tự động duyệt từng khái niệm cùng các đoạn PDF tương ứng để sinh thêm câu hỏi mới, lưu vào CSDL rồi mới trộn đề thi, bảo đảm luôn đủ câu hỏi hợp lệ.
+Ở mục Thi thử tổng hợp, học viên chọn cấu hình từ $15$ phút $10$ câu đến $60$ phút $40$ câu, mặc định là $30$ phút $20$ câu. Khi ngân hàng câu hỏi hiện có của lớp chưa đáp ứng đủ số lượng câu theo yêu cầu, máy chủ bổ sung thêm câu hỏi từ các khái niệm và đoạn PDF tương ứng, lưu vào CSDL rồi trộn đề thi. Các câu hỏi sinh tự động này vẫn cho phép giảng viên rà soát và chỉnh sửa lại trong Ngân hàng câu hỏi để đảm bảo tính chính xác học thuật.
 
 % ---------------------------------------------------------------------
 % CHUONG 4
@@ -718,17 +655,17 @@ Trong chế độ Gia sư AI, hệ thống tự động chọn một trong ba ph
 Chương này trình bày cấu hình triển khai thực tế một máy chủ kết hợp cơ sở dữ liệu bền vững trên đám mây, cùng kết quả kiểm thử tự động toàn diện sau những nâng cấp mới nhất.
 
 \section{Ngăn xếp công nghệ và đóng gói một máy chủ}
-LearnOS sử dụng toàn bộ công nghệ mã nguồn mở phổ biến và đồng nhất từ phát triển tới vận hành:
+LearnOS được xây dựng bằng các thư viện mã nguồn mở phổ biến:
 \begin{itemize}
-    \item \textbf{Backend:} Python 3.12, FastAPI và Uvicorn chạy bất đồng bộ; SQLAlchemy 2 kết hợp trình điều khiển \texttt{aiosqlite} cho máy cá nhân và \texttt{asyncpg} cho PostgreSQL; NetworkX xử lý đồ thị DAG; thư viện \texttt{pypdf} tách chữ PDF theo từng trang; bộ phát triển \texttt{google-genai} kết nối mô hình Gemini kèm cơ chế chuyển đổi mô hình dự phòng khi gặp lỗi quá tải hạn mức.
-    \item \textbf{Frontend:} React kết hợp Vite biên dịch tối ưu hóa mã tĩnh; React Flow hiển thị sơ đồ tri thức tương tác; thư viện KaTeX kết xuất công thức toán học sắc nét trong cả bài giảng, khung chat gia sư và thẻ nhớ. Giao diện sử dụng tông màu sáng xanh học thuật gọn gàng, lược bỏ những phần gây rối như phòng thực hành rời rạc, bảng huy hiệu và biểu mẫu tạo thẻ thủ công phức tạp phía sinh viên.
-    \item \textbf{Đóng gói triển khai một địa chỉ:} Tệp Docker nhiều giai đoạn biên dịch toàn bộ giao diện React thành mã tĩnh đặt vào thư mục đích, sau đó máy chủ FastAPI phục vụ trực tiếp cả đường dẫn giao diện web lẫn các API dưới cùng tiền tố một tên miền duy nhất. Cách đóng gói này loại bỏ hoàn toàn lỗi chặn tên miền chéo và chỉ cần chạy một dịch vụ web duy nhất.
+    \item \textbf{Backend:} Python 3.12, FastAPI, Uvicorn; SQLAlchemy 2 (\texttt{aiosqlite} cục bộ và \texttt{asyncpg} cho PostgreSQL); NetworkX chuẩn hóa DAG; \texttt{pypdf} tách chữ PDF theo trang; \texttt{google-genai} kết nối Gemini kèm chuỗi mô hình dự phòng khi vượt hạn mức.
+    \item \textbf{Frontend:} React và Vite đóng gói mã tĩnh; React Flow hiển thị đồ thị tri thức tương tác; KaTeX kết xuất công thức toán học trong bài giảng, gia sư và thẻ nhớ.
+    \item \textbf{Đóng gói triển khai:} Tệp Docker nhiều giai đoạn biên dịch giao diện React vào thư mục tĩnh để FastAPI phục vụ cả giao diện lẫn API từ cùng một nguồn gốc (\textit{origin}), giúp giảm độ phức tạp cấu hình CORS và chỉ cần vận hành một dịch vụ web duy nhất.
 \end{itemize}
 
 \section{Triển khai PostgreSQL và giải pháp giữ dữ liệu bền vững}
 Khi triển khai trên các nền tảng đám mây gói miễn phí như Render, thùng chứa ứng dụng tự động tạm ngủ sau khoảng 15 phút không có truy cập và bị dựng lại từ đầu trên ổ đĩa tạm mỗi lần thức dậy hoặc cập nhật mã mới. Bảng \ref{tab:persistence-compare} so sánh cấu hình lưu trữ ban đầu và cấu hình nâng cấp mới hoàn thành trên nhánh chính của dự án.
 
-\begin{table}[h!]
+\begin{table}[htbp]
 \centering
 \caption{So sánh cấu hình lưu trữ trước và sau nâng cấp PostgreSQL}
 \label{tab:persistence-compare}
@@ -749,9 +686,9 @@ Tương thích thời gian và kết nối đám mây & Dùng cột \texttt{Date
 Nhờ tích hợp khai báo cơ sở dữ liệu ngay trong tệp cấu hình \texttt{render.yaml}, người triển khai không cần đăng ký thêm dịch vụ cơ sở dữ liệu rời bên ngoài mà Render tự động khởi tạo máy chủ PostgreSQL \texttt{learnos-db} và điền sẵn biến kết nối vào ứng dụng web. Đồng thời, bộ xử lý chuỗi kết nối vẫn hỗ trợ sẵn các cơ sở dữ liệu PostgreSQL bên ngoài có kèm tham số bảo mật đặc thù như Neon hay Supabase để dễ dàng chuyển đổi lâu dài về sau.
 
 \section{Kết quả kiểm định tự động}
-Sau lần chỉnh sửa cuối cùng cho toàn bộ hệ thống và cấu hình PostgreSQL, toàn bộ mã nguồn được kiểm tra tự động ở cả tầng máy chủ lẫn giao diện đóng gói. Bảng \ref{tab:verification-summary} tổng hợp kết quả kiểm định chung, và Bảng \ref{tab:pytest-breakdown} trình bày chi tiết từng nhóm kiểm thử phía backend.
+Toàn bộ mã nguồn máy chủ và giao diện được kiểm định tự động trước khi đóng gói. Bảng \ref{tab:verification-summary} tóm tắt kết quả kiểm định tổng thể. Trong đó, 62 ca kiểm thử \texttt{pytest} phân bố trên 12 tệp thuộc năm nhóm: gia sư và lọc trích dẫn PDF (19 ca), mô hình BKT/quên/SM-2 và gợi ý lộ trình (13 ca), phân quyền phiên học và PostgreSQL (13 ca), đồ thị DAG và quản trị học liệu (12 ca), quy trình đa tác tử sư phạm (5 ca). Toàn bộ mã kiểm thử được công khai tại \href{\LinkTests}{\texttt{backend/tests}} để giảng viên có thể tải về chạy lại trực tiếp.
 
-\begin{table}[h!]
+\begin{table}[htbp]
 \centering
 \caption{Tổng hợp kết quả kiểm định tự động toàn hệ thống}
 \label{tab:verification-summary}
@@ -761,98 +698,83 @@ Sau lần chỉnh sửa cuối cùng cho toàn bộ hệ thống và cấu hình
 \toprule
 \textbf{Hạng mục kiểm định} & \textbf{Kết quả đo được} & \textbf{Nội dung xác nhận trực tiếp} \\
 \midrule
-Bộ kiểm thử Backend \texttt{pytest} & 62 trên 62 trường hợp đạt trong 5,16 giây & Bao phủ đầy đủ phân quyền, thuật toán BKT, suy giảm trí nhớ, đồ thị DAG, mô phỏng lớp, chấm 2 tác tử, vấn đáp 3 tác tử, lọc nhiễu song ngữ, khởi tạo sạch và PostgreSQL. \\
-Biên dịch sản phẩm \texttt{vite build} & Thành công, không phát sinh lỗi & Đóng gói hoàn chỉnh giao diện React, biểu đồ React Flow và bộ phông toán học KaTeX trong 200 ms. \\
-Kiểm tra mã tĩnh \texttt{oxlint} & 0 lỗi trên các tệp giao diện & Không có lỗi cú pháp, lỗi tham chiếu biến hay sai quy tắc an toàn mã nguồn phía giao diện. \\
-Kiểm tra khởi chạy dịch vụ \texttt{uvicorn} & Khởi chạy ổn định phiên bản 0.54.0 & Xác nhận môi trường Python 3.12 và đường dẫn thực thi sau khi đổi tên thư mục dự án hoạt động chuẩn xác. \\
+Bộ kiểm thử Backend \texttt{pytest} & 62/62 ca đạt (5,16 giây) & Bao phủ phân quyền, BKT, đường cong quên, đồ thị DAG, mô phỏng lớp, chấm 2 tác tử, vấn đáp 3 tác tử, lọc nhiễu song ngữ, khởi tạo sạch và PostgreSQL. \\
+Biên dịch giao diện \texttt{vite build} & Thành công, không lỗi & Đóng gói giao diện React, đồ thị React Flow và bộ phông toán học KaTeX (thời gian chạy lệnh biên dịch \texttt{vite build} khoảng 200--320 ms). \\
+Kiểm tra mã tĩnh \texttt{oxlint} & 0 lỗi trên mã giao diện & Không phát sinh lỗi cú pháp, lỗi tham chiếu biến hay vi phạm quy tắc an toàn mã nguồn phía giao diện. \\
+Khởi chạy dịch vụ \texttt{uvicorn} & Ổn định (v0.54.0) & Xác nhận môi trường Python 3.12 và đường dẫn thực thi sau khi đóng gói dự án hoạt động bình thường. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[h!]
-\centering
-\caption{Phân nhóm chi tiết 11 tệp kiểm thử tự động phía Backend}
-\label{tab:pytest-breakdown}
-\renewcommand{\arraystretch}{1.14}
-\rowcolors{2}{rowtint}{white}
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.4cm} >{\centering\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{7.2cm}}
-\toprule
-\textbf{Tệp kiểm thử} & \textbf{Số ca} & \textbf{Chức năng và ràng buộc đã kiểm chứng} \\
-\midrule
-{\footnotesize\texttt{test\_tutor\_engine.py}} & 14 & Gia sư đổi 3 chiến lược, phản hồi theo dữ liệu số, bỏ qua gọi Gemini với lời chào, trích dẫn PDF, luồng SSE, chấm Feynman, khớp song ngữ và chặn rò trích dẫn ngoài phạm vi. \\
-{\footnotesize\texttt{test\_knowledge\_tracing.py}} & 7 & Tính đơn điệu của BKT, BKT theo độ khó câu hỏi, đường cong quên Ebbinghaus, phân loại lỗi sai, nộp trắc nghiệm và thi thử. \\
-{\footnotesize\texttt{test\_learning\_session.py}} & 6 & Ôn tập theo học liệu giảng viên ở 2 cấu hình, phân quyền ghi danh, giảng viên chỉ quản lý lớp được giao, giữ nguyên dữ liệu cũ và chuẩn hóa đường dẫn tệp cũ. \\
-{\footnotesize\texttt{test\_pedagogical\_agents.py}} & 5 & Mô phỏng lớp học tăng điểm sẵn sàng khi bổ sung giáo án, chấm 2 tác tử bắt khen quá đà, vấn đáp 3 tác tử hạ bậc đoán từ khóa, audit Feynman và tự bổ sung đề thi thử. \\
-{\footnotesize\texttt{test\_admin\_and\_quiz\_gen.py}} & 4 & Đổi mật khẩu quản trị, quản lý hồ sơ học viên, liệt kê kèm xóa PDF và sinh câu hỏi AI cho khái niệm. \\
-{\footnotesize\texttt{test\_graph\_engine.py}} & 5 & Tách chữ PDF theo số trang, NetworkX bẻ gãy vòng lặp đồ thị, trích xuất khái niệm bám sát môn học và API đồ thị. \\
-{\footnotesize\texttt{test\_main.py}} & 6 & Kiểm tra đường dẫn \texttt{/health}, khởi tạo sạch chỉ 1 admin khi tắt nạp mẫu, biên dịch bảng kiểu PostgreSQL và lấy PDF dự phòng từ \texttt{file\_data} khi xóa tệp đĩa. \\
-{\footnotesize\texttt{test\_evaluation\_suite.py}} & 5 & Kiểm tra chuỗi dự phòng Gemini, lọc trang bản quyền khi tóm tắt sách, chống chèn lệnh ở cả ba quy trình chấm và kịch bản chuẩn hóa offline. \\
-{\footnotesize\texttt{test\_recommendation\_engine.py}} & 4 & Ưu tiên khái niệm tiên quyết nghẽn cổ chai, cảnh báo quên khẩn cấp, giới hạn đúng quỹ thời gian rảnh và API hoàn thành gợi ý. \\
-{\footnotesize\texttt{test\_database.py}} & 3 & Tạo khóa học kèm khái niệm, trạng thái người học và ghi nhận bằng chứng câu hỏi. \\
-{\footnotesize\texttt{test\_flashcard\_generator.py}} & 2 & Sinh thẻ nhớ bám trang PDF gốc, lưu CSDL và cập nhật lịch lặp lại SM-2. \\
-{\footnotesize\texttt{test\_enrollment.py}} & 1 & Quy trình ghi danh và rút sinh viên khỏi lớp học phần. \\
-\midrule
-\textbf{Tổng cộng} & \textbf{62} & \textbf{100\% đạt trên bộ kiểm thử hồi quy đồng bộ} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\FloatBarrier
 
 \section{Đánh giá thực nghiệm trên kho học liệu PDF thực tế}
-Để đánh giá năng lực vận hành thực tế thay vì chỉ dựa trên dữ liệu giả lập, hệ thống được kiểm định trực tiếp trên bốn giáo trình và tài liệu ôn thi thật thuộc hai ngôn ngữ Việt và Anh. Bộ đo kiểm kiểm tra đồng thời khả năng đọc tệp PDF lớn, trích xuất đồ thị tri thức toàn sách, truy xuất trích dẫn chống lọt trang mục lục, trả lời câu hỏi ngoài phạm vi tài liệu, chấm điểm trên các ca vùng xám chứa ngộ nhận tinh vi và sinh câu hỏi ôn tập.
 
-\begin{table}[h!]
+\subsection{Thiết lập và phương pháp thực nghiệm}
+Để đánh giá hành vi hệ thống trên tài liệu thật thay vì chỉ dùng dữ liệu giả lập, kịch bản \href{\LinkEvalScript}{\texttt{evaluate\_strict.py}} được chạy trên bốn tệp PDF thật (gồm tiếng Việt và tiếng Anh). Nhật ký thô của cả hai chế độ được công khai tại \href{\LinkEvalOffline}{\texttt{eval\_results\_real.md}} (chế độ dự phòng nội bộ không gọi LLM) và \href{\LinkEvalLive}{\texttt{eval\_results\_real\_live.md}} (chế độ kết nối trực tiếp mô hình \texttt{gemini-3.5-flash-lite}).
+
+Về bộ dữ liệu và đáp án chuẩn (\textit{controlled benchmark}), bộ kiểm thử được tác giả thiết kế có cấu trúc và công khai trực tiếp trong mã nguồn kịch bản đo kiểm gồm:
+\begin{itemize}
+    \item \textbf{22 chủ đề cốt lõi đối chiếu từ mục lục} của 3 giáo trình có văn bản (9 chủ đề ở \textit{Cấu trúc dữ liệu}, 7 ở \textit{LLM Inference} và 6 ở \textit{Tài liệu ôn thi LSĐ VNU}) để tính tỷ lệ độ phủ chủ đề của đồ thị tri thức trích xuất.
+    \item \textbf{24 câu hỏi truy xuất thực tế}, gồm 18 câu thuộc nội dung trong sách (9 câu cùng ngôn ngữ, 6 câu song ngữ hỏi tiếng Việt trên sách tiếng Anh, 3 câu tổng hợp nhiều đoạn) và 6 câu bẫy nằm hoàn toàn ngoài phạm vi giáo trình để đo khả năng từ chối trích dẫn sai. Ngoài ra, 6 câu đại diện được chạy qua luồng Chatbot SSE trực tiếp để đo thời gian phản hồi đầu (TTFT), độ trung thực và độ chính xác trích dẫn.
+    \item \textbf{Tập ca vấn đáp ``vùng xám'' và chấm tự luận bẫy:} Bao gồm 14 ca ở chế độ nội bộ và tập con 8 ca đại diện ở chế độ Gemini trực tiếp (giới hạn cỡ mẫu do hạn mức gọi API live) trải trên 6 nhóm hành vi (nhồi từ khóa, trả lời ngắn đúng ý, diễn đạt bình dân đúng ý, gài ngộ nhận ẩn, hổng tiên quyết và chèn lệnh đánh lừa máy chấm), kèm điểm chuẩn rubric trên thang 100 do tác giả thiết kế công khai trong kịch bản.
+\end{itemize}
+
+Các chỉ số định lượng trong Bảng \ref{tab:real-eval-summary} được tính như sau: $\text{Hit@3}$ là tỷ lệ câu hỏi có ít nhất một đoạn trích đúng trang nội dung mục tiêu trong 3 kết quả đầu; $\text{MAE} = \frac{1}{N}\sum_{i=1}^{N} |\hat{y}_i - y_i|$ là sai số tuyệt đối trung bình giữa điểm máy chấm $\hat{y}_i$ và điểm rubric chuẩn $y_i$ trên thang 100; độ ổn định lặp lại đo bằng độ lệch chuẩn $\text{SD}$ qua 3 lần chạy độc lập; còn bài toán vấn đáp đánh giá qua $\text{Accuracy}$, $\text{Precision}$, $\text{Recall}$ và $\text{F1}$ trên nhãn nhị phân hiểu đúng/chưa hiểu. Vì bộ đáp án chuẩn do tác giả tự xây dựng chứ chưa qua hội đồng giảng viên chấm độc lập, các số liệu này phản ánh mức kiểm định định lượng có kiểm soát của kỹ thuật hệ thống.
+
+\subsection{Khả năng đọc học liệu PDF và kết quả định lượng}
+
+\begin{table}[htbp]
 \centering
-\caption{Thống kê khả năng đọc và tách văn bản trên 4 tệp PDF thực tế}
+\caption{Thống kê khả năng đọc và tách văn bản trên 4 tệp PDF thực tế (bấm tên tệp để tải)}
 \label{tab:real-pdf-corpus}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.16}
 \rowcolors{2}{rowtint}{white}
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.8cm} >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{3.0cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.8cm} >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{1.7cm} >{\centering\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{3.4cm}}
 \toprule
-\textbf{Tệp học liệu} & \textbf{Dung lượng} & \textbf{Số trang} & \textbf{Tỷ lệ đọc} & \textbf{Thời gian tách} \\
+\textbf{Tệp học liệu} & \textbf{Dung lượng} & \textbf{Số trang} & \textbf{Tỷ lệ đọc} & \textbf{Thời gian tách / Ghi chú} \\
 \midrule
-Cấu trúc dữ liệu & 1,68 MB & 336 trang & 96,7\% & 2,13 giây \\
-LLM Inference & 8,83 MB & 103 trang & 100,0\% & 0,64 giây \\
-Tài liệu ôn thi LSĐ VNU & 2,30 MB & 176 trang & 100,0\% & 1,92 giây \\
-Computer Vision (bản scan ảnh) & 62,98 MB & 131 trang & 0,0\% & Không khả dụng nếu chưa có OCR \\
+\href{\LinkPdfCTDL}{Cấu trúc dữ liệu} & 1,68 MB & 336 & 96,7\% & 2,13 giây \\
+\href{\LinkPdfLLM}{LLM Inference} & 8,83 MB & 103 & 100,0\% & 0,64 giây \\
+\href{\LinkPdfLSD}{Tài liệu ôn thi LSĐ VNU} & 2,30 MB & 176 & 100,0\% & 1,92 giây \\
+\href{\LinkPdfCV}{Computer Vision (bản scan ảnh)} & 62,98 MB & 131 & 0,0\% & Tệp ảnh quét không có lớp chữ; cần OCR \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Kết quả ở Bảng \ref{tab:real-pdf-corpus} cho thấy bộ đọc \texttt{pypdf} xử lý nhanh trong khoảng 0,6 đến 2,1 giây cho cả giáo trình dài hơn 300 trang, giúp hệ thống không bị quá thời gian chờ khi tải tài liệu lên máy chủ trực tuyến. Ngược lại, tệp \textit{Computer Vision} bộc lộ rõ hai giới hạn vật lý của hệ thống hiện tại: kích thước vượt mức giới hạn tải lên 20 MB và toàn bộ 131 trang đều là ảnh chụp chưa nhúng lớp văn bản.
+Số liệu ở Bảng \ref{tab:real-pdf-corpus} cho thấy thư viện \texttt{pypdf} tách xong văn bản trong khoảng 0,6 đến 2,1 giây ngay cả với giáo trình dài hơn 300 trang, đảm bảo không xảy ra lỗi quá thời gian chờ khi tải lên máy chủ. Trường hợp ngoại lệ là tệp \textit{Computer Vision} (62,98 MB, 131 trang): khi kiểm tra trực tiếp cấu trúc PDF, toàn bộ các trang trong tệp này đều là ảnh chụp (scan) không chứa lớp văn bản nhúng sẵn. Vì \texttt{pypdf} chỉ đọc được chữ dạng văn bản chứ không tự nhận dạng chữ từ ảnh (OCR -- \textit{Optical Character Recognition}), tỷ lệ trích xuất bằng 0\%, đồng thời dung lượng tệp cũng vượt ngưỡng tải lên 20 MB của hệ thống hiện tại.
 
-Trên ba giáo trình có văn bản đầy đủ, hệ thống được chạy song song ở chế độ dự phòng nội bộ khi không dùng API và chế độ kết nối trực tiếp với mô hình Gemini. Bảng \ref{tab:real-eval-summary} tổng hợp các chỉ số đo được trên cả hai chế độ.
+Trên ba giáo trình có lớp văn bản đầy đủ, hệ thống được đo song song ở hai cấu hình là chế độ dự phòng nội bộ (không gọi API bên ngoài) và chế độ kết nối trực tiếp mô hình Gemini. Bảng \ref{tab:real-eval-summary} tổng hợp các chỉ số đo được.
 
-\begin{table}[h!]
+\begin{table}[htbp]
 \centering
-\caption{Kết quả thực nghiệm định lượng trên dữ liệu thật: Chế độ nội bộ và Gemini thực tế}
+\singlespacing
+\small
+\caption{Kết quả thực nghiệm định lượng trên 3 giáo trình có văn bản: Chế độ nội bộ (không LLM) và Gemini}
 \label{tab:real-eval-summary}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.14}
 \rowcolors{2}{rowtint}{white}
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm} >{\centering\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{3.0cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.5cm} >{\centering\arraybackslash}p{2.7cm} >{\centering\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.9cm}}
 \toprule
-\textbf{Tiêu chí đánh giá} & \textbf{Chế độ nội bộ} & \textbf{Gemini thực tế} & \textbf{Ghi chú quan sát} \\
+\textbf{Tiêu chí đánh giá} & \textbf{Nội bộ (không LLM)} & \textbf{Gemini thực tế} & \textbf{Ghi chú quan sát} \\
 \midrule
-Tên khái niệm đồ thị sạch & 100,0\% & 96,3\% & Bản Gemini còn 1 nhãn dài ở sách LLM \\
-Độ phủ chủ đề cốt lõi toàn sách & 67,2\% & 78,6\% & Gemini phủ tốt hơn ở cả sách Việt và Anh \\
-Truy xuất đúng trang nội dung \texttt{Hit@3} & 66,7\% & 94,4\% & Xét trên 18 câu hỏi trong sách \\
-Truy xuất song ngữ Việt hỏi PDF Anh & 0,0\% & 83,3\% & Đạt 5 trên 6 câu khi bật dịch từ khóa \\
-Tỷ lệ lọt trang mục lục ở Top 3 & 5,6\% & 11,1\% & Cần tiếp tục giảm ở các trang đầu sách \\
-Từ chối sạch câu ngoài phạm vi & 100,0\% & 100,0\% & Không rò trích dẫn ở cả 6 ca bẫy \\
-Độ trung thực và trích dẫn Chatbot & Chưa đo LLM & 1,00 / 0,917 & Phản hồi đầu sau 724,6 ms trên 6 ca SSE \\
-Độ chính xác vấn đáp 3 tác tử & 92,9\% (14 ca) & 75,0\% (8 ca) & Bắt 100\% ca bẫy, khắt khe với câu ngắn \\
-Sai số chấm điểm Agent 1 so với Agent 2 & 27,75 $\rightarrow$ 15,25 & 20,7 $\rightarrow$ 11,4 & Sai số tuyệt đối trung bình trên thang 100 \\
-Chất lượng 9 Quiz và 12 Flashcard & 100,0\% & 100,0\% & Đủ 4 phương án, neo trang nội dung thật \\
+Tên khái niệm đồ thị sạch (3 sách) & 100,0\% & 96,3\% & Bản Gemini còn 1 nhãn dài ở sách LLM \\
+Độ phủ chủ đề cốt lõi (22 chủ đề) & 67,2\% & 78,6\% & Gemini phủ tốt hơn ở cả sách Việt và Anh \\
+Truy xuất đúng trang \texttt{Hit@3} (18 câu) & 66,7\% & 94,4\% & Đạt 17/18 câu trên Gemini; 12/18 ở nội bộ \\
+Truy xuất song ngữ Việt $\rightarrow$ Anh (6 câu) & 0,0\% & 83,3\% & Nội bộ không dịch từ khóa; Gemini đạt 5/6 câu \\
+Tỷ lệ lọt trang mục lục ở Top 3 (18 câu) & 5,6\% & 11,1\% & Cần tiếp tục giảm ở các trang đầu sách \\
+Từ chối sạch câu ngoài phạm vi (6 ca) & 100,0\% & 100,0\% & Không rò trích dẫn ở cả 6 ca bẫy \\
+Độ trung thực / trích dẫn Chatbot (6 ca) & Không áp dụng & 1,00 / 0,917 & TTFT trung bình 724,6 ms trên luồng SSE \\
+Độ chính xác vấn đáp 3 tác tử & 92,9\% (14 ca) & 75,0\% (8 ca) & Gemini: Precision 1,00; Recall 0,333; F1 0,50 \\
+MAE chấm điểm Agent 1 $\rightarrow$ Agent 2 & 27,75 $\rightarrow$ 15,25 & 20,7 $\rightarrow$ 11,4 & Sai số tuyệt đối TB thang 100; SD $\pm 2,83$ \\
+Chất lượng Quiz (9) và Flashcard (12) & 100,0\% & 100,0\% & Đủ 4 phương án, neo trang nội dung thật \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Từ số liệu ở Bảng \ref{tab:real-eval-summary}, có thể rút ra bốn nhận xét quan trọng cho kiến trúc hệ thống:
-\begin{enumerate}
-    \item \textbf{Hiệu quả mở rộng từ khóa song ngữ:} Khi người học đặt câu hỏi thuần tiếng Việt trên giáo trình tiếng Anh, bộ tìm kiếm nội bộ không thể khớp trực tiếp từ khóa nên tỷ lệ tìm trúng bằng 0\%. Khi bật Gemini dịch và mở rộng cụm từ chuyên ngành kèm bộ lọc độ đặc hiệu toàn văn bản, tỷ lệ tìm trúng trong Top 3 đạt 83,3\% và vẫn giữ mức từ chối 100\% với 6 câu hỏi ngoài lề.
-    \item \textbf{Cơ chế tự bảo vệ trước câu hỏi ngoài tài liệu:} Khi thử nghiệm hỏi về thuật toán Blockchain trên giáo trình Lịch sử Đảng, gia sư hội thoại đã nhận diện đúng phạm vi, từ chối trả lời lan man và trả về mảng trích dẫn rỗng thay vì gắn nhầm số trang. Ở 5 câu hỏi trong phạm vi tài liệu, điểm trung thực đạt 1,00 và độ chính xác trích dẫn đạt 0,917; chỉ có 1 câu về Đại hội VI năm 1986 trích nhầm đoạn bối cảnh lịch sử ở trang 81 nên điểm trích dẫn là 0,5.
-    \item \textbf{Tác dụng của tác tử phản biện trong chấm bài:} Trên các bài làm bẫy như viết sáo rỗng, gài ngộ nhận tinh vi hoặc chèn lệnh đánh lừa điểm, Agent 2 giúp kéo sai số trung bình giảm gần một nửa so với Agent 1 ở cả chế độ nội bộ lẫn Gemini thực tế, với độ lệch lặp lại 3 lần là $\pm 2,83$ điểm.
-    \item \textbf{Đánh đổi giữa độ chặt và độ nhạy khi vấn đáp:} Ở bài kiểm tra vấn đáp 3 tác tử bằng Gemini, hệ thống đạt độ chính xác tuyệt đối khi chặn 100\% các câu nhồi từ khóa và ngộ nhận ẩn, nhưng chấm thiếu khoan dung với 2 câu trả lời đúng bản chất song viết quá ngắn gọn nên làm tỷ lệ thu hồi giảm xuống 0,333. Đây là điểm cần tinh chỉnh thêm ở phiên bản sau để cân bằng trải nghiệm người học.
-\end{enumerate}
+\FloatBarrier
+
+Từ Bảng \ref{tab:real-eval-summary}, có bốn kết luận kỹ thuật nổi bật. Thứ nhất, mở rộng từ khóa song ngữ bằng Gemini giải quyết trực tiếp điểm mù của tìm kiếm từ khóa thuần túy khi hỏi tiếng Việt trên giáo trình tiếng Anh mà vẫn giữ sạch bộ lọc từ chối câu ngoài phạm vi. Thứ hai, gia sư hội thoại giữ phạm vi tài liệu ổn định (từ chối trả lời câu hỏi về Blockchain trên giáo trình Lịch sử Đảng và trả về mảng trích dẫn rỗng; chỉ có một câu về Đại hội VI trích lẫn đoạn bối cảnh trang 81). Thứ ba, tác tử phản biện (Agent 2) phát huy tác dụng rõ rệt trên các bài làm bẫy viết sáo rỗng, gài ngộ nhận hoặc chèn lệnh đánh lừa máy chấm, cắt giảm gần một nửa MAE so với chấm nháp một tác tử. Cuối cùng, trên bài vấn đáp ba tác tử dùng Gemini, hệ thống chặn sạch các ca nhồi từ khóa nhưng hơi chặt với hai câu trả lời ngắn gọn đúng ý (\texttt{CONCISE\_CORRECT}); nguyên nhân đến từ lời nhắc của Gemini Critic chứ không phải luật độ dài ở chế độ dự phòng ngoại tuyến, và là điểm cần hiệu chỉnh thêm ở prompt.
 
 % ---------------------------------------------------------------------
 % KET LUAN VA HUONG PHAT TRIEN
@@ -861,25 +783,13 @@ Từ số liệu ở Bảng \ref{tab:real-eval-summary}, có thể rút ra bốn
 \addcontentsline{toc}{chapter}{Kết luận và Hướng phát triển}
 \markboth{Kết luận và Hướng phát triển}{Kết luận và Hướng phát triển}
 
-\section*{Tổng kết đóng góp}
-Đề tài đã xây dựng thành công nền tảng học tập và hỗ trợ giảng dạy thích ứng hai chiều LearnOS dựa trên nền tảng lý thuyết của công trình \textit{LLM Agents for Education: Advances and Applications} \cite{chu2025}. Hệ thống kết hợp chặt chẽ các mô hình định lượng cổ điển có độ giải thích cao gồm Đồ thị tri thức DAG, mô hình theo dõi tri thức BKT, đường cong quên Ebbinghaus và lịch lặp lại SM-2 với ba quy trình đa tác tử mới là Mô phỏng lớp học, Chấm phản biện hai tác tử và Vấn đáp chẩn đoán ba tác tử. Mọi đầu ra sư phạm đều được gắn trực tiếp với từng trang giáo trình PDF gốc và có cơ chế dự phòng nội bộ để chạy ổn định ngay cả khi mất kết nối tới mô hình ngôn ngữ lớn. Ngoài ra, việc chuyển đổi sang cơ sở dữ liệu PostgreSQL kèm lưu trực tiếp nội dung tệp PDF gốc giúp hệ thống triển khai trực tuyến bền vững mà không bị mất dữ liệu khi máy chủ đám mây tạm nghỉ.
+\section*{Tổng kết}
+Đề tài đã xây dựng và triển khai phiên bản hệ thống web LearnOS phục vụ đồng thời giảng viên và sinh viên dựa trên khung tác tử giáo dục \cite{chu2025}, kết hợp các mô hình định lượng có tính giải thích (DAG, BKT mở rộng, suy giảm trí nhớ hàm mũ, biến thể SM-2) với các quy trình đa tác tử (mô phỏng lớp học, chấm phản biện hai tác tử và vấn đáp ba tác tử). Toàn bộ phản hồi học thuật đều neo vào trang PDF gốc, có cơ chế dự phòng nội bộ khi mất kết nối LLM, lưu trữ PostgreSQL kèm tệp PDF gốc và vượt qua 62/62 ca kiểm thử tự động.
 
-\section*{Hạn chế hiện tại}
-Bên cạnh những kết quả đạt được, thực nghiệm trên dữ liệu thật cũng chỉ ra bốn giới hạn cần tiếp tục hoàn thiện:
-\begin{enumerate}
-    \item Với các tài liệu PDF là tập hợp ảnh chụp màn hình hoặc sách quét không chứa lớp văn bản nhúng sẵn và vượt giới hạn 20 MB như tệp \textit{Computer Vision} trong thử nghiệm, bộ đọc \texttt{pypdf} hiện chưa thể trích xuất nội dung chữ nếu chưa có bước nhận dạng quang học OCR.
-    \item Trong quy trình vấn đáp chẩn đoán ba tác tử bằng Gemini, bộ tiêu chí chống đoán mò hiện còn siết khá chặt đối với các câu trả lời đúng ý nhưng diễn đạt quá ngắn gọn, dẫn tới tỷ lệ thu hồi mới đạt 0,333 dù độ chính xác bắt bẫy đạt 100\%.
-    \item Đánh giá hiện tại đã kiểm chứng trên 62 bài kiểm thử tự động và 4 bộ giáo trình thật, nhưng vẫn chưa trải qua thử nghiệm đối chứng kéo dài nhiều tuần trên quy mô lớp học thật để đo lường thống kê độ cải thiện điểm số cuối kỳ.
-    \item Ở cấu hình triển khai miễn phí hoàn toàn trên Render, gói cơ sở dữ liệu PostgreSQL miễn phí có thời hạn sử dụng là 30 ngày; để duy trì vĩnh viễn không cần trả phí sau mốc thời gian này, người quản trị cần trỏ biến \texttt{DATABASE\_URL} sang dịch vụ PostgreSQL miễn phí không giới hạn thời gian như Neon.
-\end{enumerate}
+\section*{Hạn chế và hướng phát triển}
+Thực nghiệm trên dữ liệu thật chỉ ra bốn giới hạn chính: (1) tệp PDF dạng ảnh scan vượt 20 MB như \textit{Computer Vision} chưa tách được chữ do thiếu OCR; (2) prompt của Gemini Critic trong vấn đáp ba tác tử còn khắt khe với câu trả lời ngắn đúng trọng tâm; (3) hệ thống mới được kiểm định trên tập dữ liệu kiểm soát chứ chưa qua thực nghiệm đối chứng nhiều tuần trên lớp học thật để hiệu chỉnh tham số BKT/Priority và đo cải thiện điểm thi; và (4) gói PostgreSQL miễn phí trên Render có thời hạn 30 ngày, cần chuyển chuỗi kết nối sang dịch vụ không giới hạn thời gian như Neon nếu vận hành dài hạn.
 
-\section*{Hướng phát triển tiếp theo}
-Trong các giai đoạn phát triển tiếp theo, đề tài hướng tới ba mở rộng thực tế:
-\begin{enumerate}
-    \item Bổ sung xử lý nhận dạng chữ quang học và đọc hiểu hình ảnh đối với các trang slide có sơ đồ minh họa hoặc giáo trình dạng ảnh quét.
-    \item Xây dựng hàng đợi chấm bài tự động cho cả lớp để giảng viên giao bài tập tự luận định kỳ, cho phép quy trình hai tác tử chấm đồng loạt và tổng hợp lỗi sai chung trước giờ chữa bài.
-    \item Tổ chức đánh giá thực nghiệm trên một học phần thực tế giữa nhóm sử dụng lộ trình thích ứng LearnOS và nhóm học theo tài liệu tĩnh nhằm đo đạc hiệu quả ghi nhớ dài hạn và sự hài lòng của giảng viên cũng như sinh viên.
-\end{enumerate}
+Các hướng mở rộng tiếp theo tập trung vào ba mục tiêu: tích hợp mô đun OCR và đọc hiểu hình ảnh cho giáo trình bản scan/slide sơ đồ; bổ sung hàng đợi chấm tự luận theo lô cho cả lớp trước giờ chữa bài; và tổ chức đánh giá đối chứng trên một học phần thực tế để đo hiệu quả ghi nhớ dài hạn.
 
 % ---------------------------------------------------------------------
 % TAI LIEU THAM KHAO
@@ -891,7 +801,7 @@ Trong các giai đoạn phát triển tiếp theo, đề tài hướng tới ba 
 \bibitem{chu2025}
 Z. Chu, S. Wang, J. Xie, T. Zhu, Y. Yan, J. Ye, A. Zhong, X. Hu, J. Liang, P. S. Yu, và Q. Wen,
 ``LLM Agents for Education: Advances and Applications,''
-trong \textit{Findings of the Association for Computational Linguistics: EMNLP 2025}, mã lưu trữ \texttt{arXiv:2503.11733v2}, 2025.
+trong \textit{Findings of the Association for Computational Linguistics: EMNLP 2025}, mã lưu trữ \href{https://arxiv.org/abs/2503.11733}{\texttt{arXiv:2503.11733v2}}, 2025.
 
 \bibitem{weng2023}
 L. Weng,
@@ -951,12 +861,12 @@ trong \textit{International Conference on Artificial Intelligence in Education (
 \bibitem{scarlatos2025}
 A. Scarlatos, R. S. Baker, và A. Lan,
 ``Exploring knowledge tracing in tutor-student dialogues using LLMs,''
-trong \textit{Proceedings of the 15th International Learning Analytics and Knowledge Conference (LAK)}, tr. 249--259, 2025.
+trong \textit{Proceedings of the 15th International Learning Analytics and Knowledge Conference (LAK)}, tr. 249--259, DOI: \texttt{10.1145/3706468.3706501}, 2025.
 
 \bibitem{chen2024lbt}
 A. Chen, Y. Wei, H. Le, và Y. Zhang,
 ``Learning-by-teaching with ChatGPT: The effect of teachable ChatGPT agent on programming education,''
-\textit{arXiv preprint arXiv:2412.15226}, 2024.
+\textit{British Journal of Educational Technology} (bản tiền ấn \texttt{arXiv:2412.15226}), 2025.
 
 \bibitem{zhang2025ecd}
 Y.-F. Zhang, H. Li, D. Song, L. Sun, T. Xu, và Q. Wen,
