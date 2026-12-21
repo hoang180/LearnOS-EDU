@@ -128,7 +128,7 @@ cd backend
 ./venv/bin/python scripts/evaluate_strict.py --mode live
 ```
 
-Kết quả đo kiểm đã lưu sẵn trong `eval_results_real.md` (offline) và `eval_results_real_live.md` (live).
+Kết quả đo kiểm đã lưu sẵn trong thư mục `eval_results/` (`eval_results_real.md` cho offline và `eval_results_real_live.md` cho live).
 
 ---
 
@@ -147,6 +147,7 @@ LearnOS-EDU/
 │   └── tests/               # 12 tệp kiểm thử tự động (62 ca pytest)
 ├── frontend/                # Giao diện React + Vite + React Flow + KaTeX
 ├── eval_corpus/             # 4 tệp PDF thực tế dùng cho thực nghiệm
+├── eval_results/            # Nhật ký kết quả thực nghiệm (offline & live)
 ├── Dockerfile               # Đóng gói multi-stage chạy 1 máy chủ
 ├── render.yaml              # Cấu hình triển khai Render + PostgreSQL
 ├── run_learnos.sh           # Script chạy nhanh cho macOS

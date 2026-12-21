@@ -885,8 +885,8 @@ def format_markdown(report: dict[str, Any]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Đánh giá nghiêm ngặt LearnOS trên 4 tài liệu PDF thật")
     parser.add_argument("--mode", choices=["offline", "live"], default="offline")
-    parser.add_argument("--output-json", type=str, default=str(ROOT_DIR / "eval_results_real.json"))
-    parser.add_argument("--output-md", type=str, default=str(ROOT_DIR / "eval_results_real.md"))
+    parser.add_argument("--output-json", type=str, default=str(ROOT_DIR / "eval_results" / "eval_results_real.json"))
+    parser.add_argument("--output-md", type=str, default=str(ROOT_DIR / "eval_results" / "eval_results_real.md"))
     args = parser.parse_args()
 
     report = asyncio.run(run_strict_real_evaluation(use_live=(args.mode == "live")))

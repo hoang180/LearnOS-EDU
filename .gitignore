@@ -15,5 +15,6 @@ backend/learnos.db
 backend/uploads/*.pdf
 uploads/
 /*.pdf
+LearnOS_BaoCao_Overleaf.tex
 .vscode/
 .DS_Store
