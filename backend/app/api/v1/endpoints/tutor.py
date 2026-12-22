@@ -14,6 +14,7 @@ from app.schemas.tutor import (
     TutorChatResponse,
     TeachBackSubmissionRequest,
     TeachBackGradingResponse,
+    FeynmanPromptResponse,
     ConceptLectureResponse
 )
 from app.schemas.pedagogical_agents import (
@@ -176,6 +177,49 @@ async def stream_chat_with_pedagogical_tutor(
     )
 
 
+@router.get("/feynman-prompt/{concept_id}", response_model=FeynmanPromptResponse)
+async def get_feynman_prompt(
+    concept_id: str,
+    variant: int = 0,
+    exclude_prompt: str = "",
+    use_ai: bool = False,
+    actor: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Sinh hoặc đổi đề bài cho bài tập Giải thích lại (Feynman)."""
+    concept = await db.scalar(select(Concept).where(Concept.id == concept_id))
+    if not concept:
+        raise HTTPException(status_code=404, detail="Khái niệm không tồn tại.")
+    await check_course(db, actor, concept.course_id)
+
+    p_ids = list((await db.scalars(
+        select(ConceptPrerequisite.prerequisite_id).where(ConceptPrerequisite.target_id == concept_id)
+    )).all())
+    prereq_names = []
+    if p_ids:
+        prereq_names = list((await db.scalars(
+            select(Concept.name).where(Concept.id.in_(p_ids), Concept.course_id == concept.course_id)
+        )).all())
+
+    passages = []
+    if use_ai:
+        docs = list((await db.scalars(
+            select(Document).where(Document.course_id == concept.course_id, Document.status == "completed")
+        )).all())
+        passages = await find_concept_passages_async(concept.name, concept.description or "", docs, limit=2)
+
+    return await FeynmanTeachBackGrader.generate_prompt(
+        concept_id=concept.id,
+        concept_name=concept.name,
+        concept_description=concept.description or "",
+        prerequisite_names=prereq_names,
+        variant_index=variant,
+        exclude_prompt=exclude_prompt,
+        passages=passages,
+        use_ai=use_ai,
+    )
+
+
 @router.post("/teach-back", response_model=TeachBackGradingResponse)
 async def submit_feynman_teach_back(
     req: TeachBackSubmissionRequest,
@@ -221,6 +265,7 @@ async def submit_feynman_teach_back(
         user_explanation=req.explanation_text,
         current_mastery=current_mastery,
         passages=passages,
+        task_prompt=req.task_prompt,
     )
     grading.concept_id = concept.id
 
@@ -411,6 +456,8 @@ async def submit_lecture_checkpoint(
 @router.get("/dialogue-probe/{concept_id}", response_model=DialogueProbeResponse)
 async def get_multi_agent_dialogue_probe(
     concept_id: str,
+    exclude_question: str = "",
+    variant: int = 0,
     actor: User = Depends(current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -456,6 +503,8 @@ async def get_multi_agent_dialogue_probe(
         prerequisite_names=prereq_names,
         current_mastery=eff_mastery if learner_state else raw_mastery,
         passages=passages,
+        exclude_question=exclude_question,
+        variant=variant,
     )
 
 

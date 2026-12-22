@@ -721,7 +721,8 @@ export const apiClient = {
     const body = {
       user_id: payload.user_id ? String(payload.user_id) : undefined,
       concept_id: payload.concept_id,
-      explanation_text: payload.student_explanation
+      explanation_text: payload.student_explanation,
+      task_prompt: payload.task_prompt || undefined
     };
 
     const res = await apiFetch(`${API_BASE_URL}/tutor/teach-back`, {
@@ -749,8 +750,25 @@ export const apiClient = {
     };
   },
 
-  async getDialogueProbe(conceptId) {
-    const res = await apiFetch(`${API_BASE_URL}/tutor/dialogue-probe/${conceptId}`);
+  async getFeynmanPrompt(conceptId, { variant = 0, excludePrompt = '', useAi = false } = {}) {
+    const params = new URLSearchParams();
+    params.set('variant', String(variant));
+    if (excludePrompt) params.set('exclude_prompt', excludePrompt.slice(0, 400));
+    if (useAi) params.set('use_ai', 'true');
+    const res = await apiFetch(`${API_BASE_URL}/tutor/feynman-prompt/${conceptId}?${params.toString()}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Không thể tạo đề bài mới');
+    }
+    return res.json();
+  },
+
+  async getDialogueProbe(conceptId, { excludeQuestion = '', variant = 0 } = {}) {
+    const params = new URLSearchParams();
+    if (excludeQuestion) params.set('exclude_question', excludeQuestion.slice(0, 400));
+    if (variant) params.set('variant', String(variant));
+    const qs = params.toString();
+    const res = await apiFetch(`${API_BASE_URL}/tutor/dialogue-probe/${conceptId}${qs ? `?${qs}` : ''}`);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || 'Không thể khởi tạo câu hỏi vấn đáp chẩn đoán');

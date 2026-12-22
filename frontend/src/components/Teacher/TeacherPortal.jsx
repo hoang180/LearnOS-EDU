@@ -602,7 +602,7 @@ export default function TeacherPortal({
         question_text: newQText.trim(),
         options: options,
         correct_answer: correctVal,
-        explanation: newQExplanation.trim() || 'Giải thích sư phạm cho câu hỏi.',
+        explanation: newQExplanation.trim() || 'Giải thích đáp án cho câu hỏi.',
         difficulty: Number(newQDifficulty)
       });
       setShowAddQuestionModal(false);
@@ -1603,7 +1603,7 @@ export default function TeacherPortal({
                   {/* Explanation */}
                   {q.explanation && (
                     <div className="explanation-callout">
-                      <strong>Lời giải thích sư phạm:</strong>
+                      <strong>Giải thích đáp án:</strong>
                       <p>{q.explanation}</p>
                     </div>
                   )}
@@ -1995,7 +1995,7 @@ export default function TeacherPortal({
               </div>
               <h2 className="settings-title">Trạng Thái Kết Nối Google Gemini AI</h2>
               <p className="settings-desc">
-                Cốt lõi trí tuệ nhân tạo điều hành toàn bộ pipeline: Bóc tách đồ thị tri thức, sinh Quiz sư phạm và AI Tutor tương tác.
+                Cốt lõi trí tuệ nhân tạo điều hành toàn bộ pipeline: Bóc tách đồ thị tri thức, sinh câu hỏi trắc nghiệm và Gia sư AI tương tác.
               </p>
             </div>
 
@@ -2029,7 +2029,7 @@ export default function TeacherPortal({
               <div className="gemini-info-box">
                 <span className="info-label">Trạng thái cấu hình:</span>
                 <span className={`info-value ${aiConfig.is_configured ? 'text-accent' : ''}`}>
-                  {aiConfig.is_configured ? 'Đã kích hoạt Gemini API' : 'Fallback sư phạm tự động'}
+                  {aiConfig.is_configured ? 'Đã kích hoạt Gemini API' : 'Chế độ dự phòng nội bộ'}
                 </span>
               </div>
             </div>
@@ -2372,7 +2372,7 @@ export default function TeacherPortal({
               </div>
 
               <div className="portal-form-group">
-                <label>Mô tả sư phạm:</label>
+                <label>Mô tả khái niệm:</label>
                 <textarea
                   rows={3}
                   value={newConceptDesc}
@@ -2433,7 +2433,7 @@ export default function TeacherPortal({
               </div>
 
               <div className="portal-form-group">
-                <label>Mô tả sư phạm:</label>
+                <label>Mô tả khái niệm:</label>
                 <textarea
                   rows={3}
                   value={editingConcept.description || ''}

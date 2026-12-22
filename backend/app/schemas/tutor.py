@@ -40,6 +40,17 @@ class TeachBackSubmissionRequest(BaseModel):
     user_id: Optional[str] = None
     concept_id: str
     explanation_text: str = Field(min_length=10, description="Lời giải thích khái niệm của học viên")
+    task_prompt: Optional[str] = Field(default=None, max_length=1200, description="Đề bài giải thích lại đang chọn")
+
+
+class FeynmanPromptResponse(BaseModel):
+    concept_id: str
+    concept_name: str
+    angle_label: str
+    prompt_text: str
+    placeholder: str
+    variant_index: int = 0
+    source: Literal["gemini", "template"] = "template"
 
 
 class RubricBreakdown(BaseModel):

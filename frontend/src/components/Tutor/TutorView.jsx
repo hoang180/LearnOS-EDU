@@ -110,9 +110,13 @@ export default function TutorView({
   const [isGrading, setIsGrading] = useState(false);
   const [gradingResult, setGradingResult] = useState(null);
   const [feynmanError, setFeynmanError] = useState('');
+  const [feynmanVariant, setFeynmanVariant] = useState(0);
+  const [feynmanPromptData, setFeynmanPromptData] = useState(null);
+  const [loadingFeynmanPrompt, setLoadingFeynmanPrompt] = useState(false);
 
-  // Multi-Agent Dialogue Knowledge Tracing State (§ 3.2.2 Admin - Judger - Critic)
+  // Multi-Agent Dialogue Knowledge Tracing State
   const [probeData, setProbeData] = useState(null);
+  const [probeVariant, setProbeVariant] = useState(0);
   const [loadingProbe, setLoadingProbe] = useState(false);
   const [probeError, setProbeError] = useState('');
   const [probeAnswer, setProbeAnswer] = useState('');
@@ -187,15 +191,78 @@ export default function TutorView({
   const mastery = currentState.effective_mastery || 0;
 
   // Determine active strategy
-  let strategyLabel = 'Trực giác và Ẩn dụ đời thường';
+  let strategyLabel = 'Trực quan & Ví dụ';
   let strategyBadgeClass = 'badge-decay';
   if (mastery >= 0.75) {
-    strategyLabel = 'Thử thách Biên và Phản biện';
+    strategyLabel = 'Mở rộng & Ngoại lệ';
     strategyBadgeClass = 'badge-mastered';
   } else if (mastery >= 0.40) {
-    strategyLabel = 'Vấn đáp dẫn dắt Socrates';
+    strategyLabel = 'Gợi mở từng bước';
     strategyBadgeClass = 'badge-learning';
   }
+
+  const getLocalFeynmanPrompt = (conceptName, variantIdx) => {
+    const name = conceptName || 'khái niệm này';
+    const presets = [
+      {
+        angle_label: 'Giải thích cho người mới',
+        prompt_text: `Hãy giải thích **${name}** cho một người chưa từng học môn này bằng lời dễ hiểu, kèm một ví dụ gần gũi.`,
+        placeholder: `Ví dụ: Có thể hình dung ${name} giống như việc…`,
+      },
+      {
+        angle_label: 'Cơ chế từng bước',
+        prompt_text: `Trình bày ngắn gọn cách **${name}** hoạt động qua các bước chính và giải thích vì sao cách làm này giải quyết được bài toán.`,
+        placeholder: `Bước 1 là… Sau đó ${name} xử lý bằng cách…`,
+      },
+      {
+        angle_label: 'Lỗi dễ nhầm & cách tránh',
+        prompt_text: `Nếu một bạn mới học hiểu sai hoặc áp dụng máy móc **${name}**, lỗi nào dễ xảy ra nhất và làm sao tránh? Nêu một tình huống minh họa.`,
+        placeholder: `Lỗi hay gặp nhất khi dùng ${name} là…`,
+      },
+      {
+        angle_label: 'So sánh & điều kiện áp dụng',
+        prompt_text: `Khi nào nên dùng **${name}** và khi nào không phù hợp? Hãy so sánh ngắn với một cách tiếp cận hoặc khái niệm liên quan.`,
+        placeholder: `Nên chọn ${name} trong trường hợp… Ngược lại, nếu…`,
+      },
+    ];
+    return presets[Math.abs(variantIdx) % presets.length];
+  };
+
+  useEffect(() => {
+    setFeynmanVariant(0);
+    setFeynmanPromptData(null);
+    setGradingResult(null);
+    setFeynmanError('');
+  }, [currentConceptId]);
+
+  const activeFeynmanPrompt = feynmanPromptData || getLocalFeynmanPrompt(currentConcept?.name, feynmanVariant);
+
+  const handleRotateFeynmanPrompt = async () => {
+    if (!currentConceptId || loadingFeynmanPrompt || isGrading) return;
+    const nextVariant = feynmanVariant + 1;
+    const prevPrompt = activeFeynmanPrompt?.prompt_text || '';
+    setFeynmanVariant(nextVariant);
+    // Đổi ngay sang góc tiếp cận tiếp theo để phản hồi tức thì, đồng thời gọi backend sinh tình huống AI nếu khả dụng
+    const instantLocal = getLocalFeynmanPrompt(currentConcept?.name, nextVariant);
+    setFeynmanPromptData(instantLocal);
+    setGradingResult(null);
+    setFeynmanError('');
+    setLoadingFeynmanPrompt(true);
+    try {
+      const data = await apiClient.getFeynmanPrompt(currentConceptId, {
+        variant: nextVariant,
+        excludePrompt: prevPrompt,
+        useAi: true,
+      });
+      if (data?.prompt_text) {
+        setFeynmanPromptData(data);
+      }
+    } catch {
+      // Giữ nguyên đề bài vừa xoay vòng cục bộ nếu backend/AI đang offline
+    } finally {
+      setLoadingFeynmanPrompt(false);
+    }
+  };
 
   const handleStopStream = () => {
     abortControllerRef.current?.abort();
@@ -298,7 +365,8 @@ export default function TutorView({
       const result = await apiClient.submitTeachBack({
         user_id: currentUser?.id,
         concept_id: currentConceptId,
-        student_explanation: teachBackText.trim()
+        student_explanation: teachBackText.trim(),
+        task_prompt: activeFeynmanPrompt?.prompt_text || ''
       });
 
       setGradingResult(result);
@@ -322,18 +390,22 @@ export default function TutorView({
     }
   };
 
-  // Load Multi-Agent Dialogue KT Probe (§ 3.2.2)
-  const loadDialogueProbe = async (targetConceptId) => {
+  // Load Multi-Agent Dialogue KT Probe
+  const loadDialogueProbe = async (targetConceptId, { rotate = false } = {}) => {
     const cid = targetConceptId || currentConceptId;
     if (!cid) return;
+    const nextVariant = rotate ? probeVariant + 1 : 0;
+    const excludeQuestion = rotate ? (probeData?.probe_question || '') : '';
+    if (rotate) setProbeVariant(nextVariant);
+    else setProbeVariant(0);
     setLoadingProbe(true);
     setProbeError('');
     setProbeEvalResult(null);
     try {
-      const data = await apiClient.getDialogueProbe(cid);
+      const data = await apiClient.getDialogueProbe(cid, { excludeQuestion, variant: nextVariant });
       setProbeData(data);
     } catch (err) {
-      setProbeError(err.message || 'Không thể khởi tạo câu hỏi vấn đáp chẩn đoán.');
+      setProbeError(err.message || 'Không thể khởi tạo câu hỏi vấn đáp.');
     } finally {
       setLoadingProbe(false);
     }
@@ -451,7 +523,7 @@ export default function TutorView({
             <button 
               className={`mode-btn ${activeMode === 'probe' ? 'active' : ''}`}
               onClick={() => setActiveMode('probe')}
-              title="Vấn đáp chẩn đoán kiến thức 3 tác tử (Administrator · Judger · Critic)"
+              title="Vấn đáp kiểm tra mức độ hiểu bài"
             >
               <MessageSquare size={15} />
               <span>Vấn đáp chẩn đoán</span>
@@ -593,18 +665,18 @@ export default function TutorView({
           </form>
         </div>
       ) : activeMode === 'probe' ? (
-        /* MULTI-AGENT CONVERSATIONAL KNOWLEDGE TRACING (§ 3.2.2) */
+        /* MULTI-AGENT CONVERSATIONAL KNOWLEDGE TRACING */
         <div className="probe-window">
           <div className="probe-card glass-panel">
             <div className="probe-header-row">
               <div>
                 <div className="probe-kicker-row">
-                  <span className="probe-arch-pill font-mono">Vấn đáp 3 tác tử</span>
+                  <span className="probe-arch-pill font-mono">Kiểm tra hiểu sâu</span>
                   {probeData?.probe_tier_label && (
                     <span className="probe-tier-pill">{probeData.probe_tier_label}</span>
                   )}
                 </div>
-                <h3 className="prompt-title">Vấn đáp chẩn đoán kiến thức</h3>
+                <h3 className="prompt-title">Vấn đáp chẩn đoán</h3>
                 <p className="probe-subtitle">
                   Trả lời tự luận ngắn để hệ thống kiểm tra độ hiểu thực chất và cập nhật tiến độ.
                 </p>
@@ -612,7 +684,7 @@ export default function TutorView({
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => loadDialogueProbe(currentConceptId)}
+                onClick={() => loadDialogueProbe(currentConceptId, { rotate: true })}
                 disabled={loadingProbe || isEvaluatingProbe}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
               >
@@ -624,40 +696,23 @@ export default function TutorView({
             {loadingProbe ? (
               <div className="probe-loading-box">
                 <RefreshCw size={15} className="probe-spin" />
-                <span>Administrator Agent đang thiết kế câu hỏi chẩn đoán theo mức nắm vững hiện tại…</span>
+                <span>Đang chuẩn bị câu hỏi phù hợp với mức nắm vững hiện tại…</span>
               </div>
             ) : probeData ? (
               <>
                 <div className="probe-question-box">
-                  <div className="probe-agent-tag font-mono">Agent 1 · Administrator Probe</div>
-                  <p className="probe-question-text">{probeData.probe_question}</p>
-                  {probeData.administrator_plan && (
-                    <p className="probe-plan-note">{probeData.administrator_plan}</p>
-                  )}
-
-                  {probeData.prerequisite_focus?.length > 0 && (
-                    <div className="probe-prereq-row">
-                      <span>Tiên quyết liên đới:</span>
-                      {probeData.prerequisite_focus.map((name) => (
-                        <span key={name} className="probe-prereq-tag">{name}</span>
-                      ))}
-                    </div>
-                  )}
-
-                  {probeData.target_criteria?.length > 0 && (
-                    <ul className="probe-criteria-list">
-                      {probeData.target_criteria.map((crit, i) => (
-                        <li key={i}>{crit}</li>
-                      ))}
-                    </ul>
-                  )}
+                  <div className="probe-question-text">
+                    <Suspense fallback={<p>{probeData.probe_question}</p>}>
+                      <TutorAnswer content={probeData.probe_question || ''} />
+                    </Suspense>
+                  </div>
                 </div>
 
                 <div className="teachback-input-wrapper">
                   <textarea
                     className="teachback-textarea"
                     rows={5}
-                    placeholder="Trình bày lập luận cơ chế nhân quả, điều kiện áp dụng hoặc ví dụ phản chứng bằng lời của bạn…"
+                    placeholder="Trình bày cách hiểu, cơ chế hoạt động, điều kiện áp dụng hoặc ví dụ minh họa bằng lời của bạn…"
                     value={probeAnswer}
                     onChange={(e) => setProbeAnswer(e.target.value)}
                     disabled={isEvaluatingProbe}
@@ -673,8 +728,8 @@ export default function TutorView({
                       disabled={!probeAnswer.trim() || probeAnswer.trim().length < 3 || isEvaluatingProbe}
                     >
                       {isEvaluatingProbe
-                        ? `Judger và Critic đang thẩm định… (${(elapsedMs / 1000).toFixed(1)}s)`
-                        : 'Gửi câu trả lời và Cập nhật BKT'}
+                        ? `Đang thẩm định câu trả lời… (${(elapsedMs / 1000).toFixed(1)}s)`
+                        : 'Gửi câu trả lời và Cập nhật tiến độ'}
                     </button>
                   </div>
                 </div>
@@ -688,11 +743,11 @@ export default function TutorView({
             <div className={`rubric-result-card glass-panel animate-fade-in ${probeEvalResult.calibrated_is_correct ? 'pass-result' : 'fail-result'}`}>
               <div className="probe-result-top">
                 <div>
-                  <span className="probe-arch-pill font-mono">Kết luận thẩm định 3 tác tử</span>
+                  <span className="probe-arch-pill font-mono">Kết quả đánh giá</span>
                   <h4 className="probe-verdict-title">{probeEvalResult.demonstrated_label}</h4>
                 </div>
                 <div className="probe-mastery-delta font-mono">
-                  <span>BKT: {Math.round((probeEvalResult.previous_mastery || 0) * 100)}%</span>
+                  <span>Tiến độ: {Math.round((probeEvalResult.previous_mastery || 0) * 100)}%</span>
                   <ArrowRight size={14} />
                   <strong className={probeEvalResult.delta_boost >= 0 ? 'text-mastered' : 'text-decay'}>
                     {Math.round((probeEvalResult.new_mastery || 0) * 100)}% ({probeEvalResult.delta_boost >= 0 ? '+' : ''}
@@ -701,22 +756,22 @@ export default function TutorView({
                 </div>
               </div>
 
-              {/* 3-Agent Trace */}
+              {/* Evaluation Trace */}
               {probeEvalResult.agent_trace && (
                 <div className="agent-trace-grid">
                   <div className="agent-trace-card">
-                    <span className="agent-step-label font-mono">1. Administrator</span>
+                    <span className="agent-step-label font-mono">1. Định hướng câu hỏi</span>
                     <p>{probeEvalResult.agent_trace.administrator_directive}</p>
                   </div>
                   <div className="agent-trace-card">
                     <span className="agent-step-label font-mono">
-                      2. Judger ({probeEvalResult.agent_trace.judger_proposed_level})
+                      2. Đánh giá ban đầu
                     </span>
                     <p>{probeEvalResult.agent_trace.judger_observation}</p>
                   </div>
                   <div className="agent-trace-card critic-card">
                     <div className="critic-head-row">
-                      <span className="agent-step-label font-mono">3. Critic Verifier</span>
+                      <span className="agent-step-label font-mono">3. Kiểm tra chéo</span>
                       <span className={`critic-decision-pill ${probeEvalResult.agent_trace.critic_decision === 'CALIBRATED_DOWN' ? 'calibrated-down' : 'approved'} font-mono`}>
                         {probeEvalResult.agent_trace.critic_decision === 'CALIBRATED_DOWN'
                           ? 'Hiệu chỉnh giảm'
@@ -731,15 +786,23 @@ export default function TutorView({
               )}
 
               <div className="feedback-box strengths-box">
-                <h5 className="fb-title text-mastered">Nhận xét sư phạm và hướng dẫn điều chỉnh:</h5>
-                <p className="fb-text">{probeEvalResult.pedagogical_feedback}</p>
+                <h5 className="fb-title text-mastered">Nhận xét và gợi ý cải thiện:</h5>
+                <div className="fb-text">
+                  <Suspense fallback={<p>{probeEvalResult.pedagogical_feedback}</p>}>
+                    <TutorAnswer content={probeEvalResult.pedagogical_feedback || ''} />
+                  </Suspense>
+                </div>
               </div>
 
               {probeEvalResult.followup_probe && (
                 <div className="probe-followup-box">
                   <div>
-                    <span className="task-badge">Câu hỏi truy vấn tiếp theo (Follow-up Probe)</span>
-                    <p className="fb-text" style={{ marginTop: '4px' }}>{probeEvalResult.followup_probe}</p>
+                    <span className="task-badge">Câu hỏi nối tiếp</span>
+                    <div className="fb-text" style={{ marginTop: '4px' }}>
+                      <Suspense fallback={<p>{probeEvalResult.followup_probe}</p>}>
+                        <TutorAnswer content={probeEvalResult.followup_probe || ''} />
+                      </Suspense>
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -747,7 +810,7 @@ export default function TutorView({
                     onClick={handleContinueFollowupProbe}
                     style={{ flexShrink: 0 }}
                   >
-                    Trả lời câu truy vấn này
+                    Trả lời câu hỏi này
                   </button>
                 </div>
               )}
@@ -779,28 +842,47 @@ export default function TutorView({
         /* FEYNMAN TEACH-BACK STUDIO */
         <div className="feynman-window">
           <div className="feynman-prompt-card glass-panel">
-            <div className="prompt-header">
-              <Sparkles className="sparkle-icon" size={20} />
-              <div>
-                <h3 className="prompt-title">Giải thích lại (Feynman)</h3>
-                <p className="prompt-subtitle">
-                  Diễn đạt khái niệm theo cách dễ hiểu nhất để kiểm tra mức nắm vững.
-                </p>
+            <div className="probe-header-row">
+              <div className="prompt-header">
+                <Sparkles className="sparkle-icon" size={20} />
+                <div>
+                  <h3 className="prompt-title">Giải thích lại (Feynman)</h3>
+                  <p className="prompt-subtitle">
+                    Diễn đạt lại khái niệm theo cách dễ hiểu nhất để kiểm tra mức nắm vững (đạt ≥ 70 điểm để tăng tiến độ).
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleRotateFeynmanPrompt}
+                disabled={loadingFeynmanPrompt || isGrading}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
+              >
+                <RefreshCw size={13} className={loadingFeynmanPrompt ? 'probe-spin' : ''} />
+                <span>{loadingFeynmanPrompt ? 'Đang đổi đề…' : 'Đổi đề bài'}</span>
+              </button>
             </div>
 
             <div className="prompt-task-box">
-              <span className="task-badge">Đề bài</span>
-              <p className="task-desc">
-                Giải thích <strong>{currentConcept?.name}</strong> bằng ngôn ngữ đời thường kèm ví dụ thực tế (đạt ≥ 70 điểm để tăng Mastery).
-              </p>
+              <div className="probe-kicker-row" style={{ marginBottom: '2px' }}>
+                <span className="task-badge">Đề bài</span>
+                {activeFeynmanPrompt?.angle_label && (
+                  <span className="probe-tier-pill">{activeFeynmanPrompt.angle_label}</span>
+                )}
+              </div>
+              <div className="task-desc">
+                <Suspense fallback={<p>{activeFeynmanPrompt?.prompt_text}</p>}>
+                  <TutorAnswer content={activeFeynmanPrompt?.prompt_text || ''} />
+                </Suspense>
+              </div>
             </div>
 
             <div className="teachback-input-wrapper">
               <textarea 
                 className="teachback-textarea"
                 rows={6}
-                placeholder={`Ví dụ: Hãy tưởng tượng ${currentConcept?.name || 'khái niệm này'} giống như việc...`}
+                placeholder={activeFeynmanPrompt?.placeholder || `Ví dụ: Hãy hình dung ${currentConcept?.name || 'khái niệm này'} giống như việc…`}
                 value={teachBackText}
                 onChange={(e) => setTeachBackText(e.target.value)}
                 disabled={isGrading}
@@ -813,7 +895,7 @@ export default function TutorView({
                   onClick={handleSubmitTeachBack}
                   disabled={!teachBackText.trim() || isGrading}
                 >
-                  {isGrading ? `Đang chấm điểm theo rubric… (${(elapsedMs / 1000).toFixed(1)}s)` : 'Nộp bài và Chấm điểm Feynman'}
+                  {isGrading ? `Đang chấm điểm theo rubric… (${(elapsedMs / 1000).toFixed(1)}s)` : 'Nộp bài và Chấm điểm'}
                 </button>
               </div>
               {feynmanError && <p className="tutor-chat-error" role="alert">{feynmanError}</p>}
@@ -834,10 +916,10 @@ export default function TutorView({
                     <div>
                       <div className="status-title-row text-mastered">
                         <CheckCircle2 size={20} />
-                        <h4>Xuất sắc! Bạn đã vượt qua chuẩn Feynman!</h4>
+                        <h4>Tốt! Bạn đã vượt qua ngưỡng đạt!</h4>
                       </div>
                       <p className="status-sub">
-                        Nhận thưởng <strong className="text-mastered">+{((gradingResult.mastery_boost || 0.12) * 100).toFixed(0)}% Mastery Boost</strong>. Điểm làm chủ mới: <span className="font-mono">{((gradingResult.new_mastery || 0) * 100).toFixed(1)}%</span>
+                        Cộng <strong className="text-mastered">+{((gradingResult.mastery_boost || 0.12) * 100).toFixed(0)}% tiến độ</strong>. Mức nắm vững mới: <span className="font-mono">{((gradingResult.new_mastery || 0) * 100).toFixed(1)}%</span>
                       </p>
                     </div>
                   ) : (
@@ -847,7 +929,7 @@ export default function TutorView({
                         <h4>Chưa đạt ngưỡng làm chủ sâu (Cần ≥ 70 điểm)</h4>
                       </div>
                       <p className="status-sub">
-                        Hãy đọc gợi ý cải thiện bên dưới và thử giải thích lại bằng ví dụ đời thường hơn nhé!
+                        Xem gợi ý bên dưới để bổ sung thêm ý hoặc ví dụ cụ thể rồi thử lại nhé.
                       </p>
                     </div>
                   )}
@@ -857,27 +939,27 @@ export default function TutorView({
               {/* Rubric Criteria 4-Pillar Breakdown */}
               <div className="criteria-grid">
                 <div className="criteria-card">
-                  <span className="criteria-name">Trực giác và Ẩn dụ (30đ)</span>
+                  <span className="criteria-name">Trực quan và Ví dụ (30đ)</span>
                   <span className="criteria-score font-mono">{gradingResult.rubric_scores?.intuition_score || 0} / 30</span>
-                  <p className="criteria-desc">Sử dụng hình tượng, ẩn dụ trực quan dễ hiểu.</p>
+                  <p className="criteria-desc">Diễn đạt dễ hình dung kèm ví dụ minh họa cụ thể.</p>
                 </div>
 
                 <div className="criteria-card">
-                  <span className="criteria-name">Scientific Correctness (30đ)</span>
+                  <span className="criteria-name">Độ chính xác kiến thức (30đ)</span>
                   <span className="criteria-score font-mono">{gradingResult.rubric_scores?.correctness_score || 0} / 30</span>
-                  <p className="criteria-desc">Bảo đảm tính chính xác bản chất toán học/khoa học.</p>
+                  <p className="criteria-desc">Đúng bản chất và định nghĩa trong tài liệu môn học.</p>
                 </div>
 
                 <div className="criteria-card">
                   <span className="criteria-name">Mạch lạc và Dễ hiểu (20đ)</span>
                   <span className="criteria-score font-mono">{gradingResult.rubric_scores?.clarity_score || 0} / 20</span>
-                  <p className="criteria-desc">Mạch lạc, tránh thuật ngữ hàn lâm khó hiểu.</p>
+                  <p className="criteria-desc">Câu chữ rõ ràng, dễ theo dõi và tránh rườm rà.</p>
                 </div>
 
                 <div className="criteria-card">
-                  <span className="criteria-name">Practical Application (20đ)</span>
+                  <span className="criteria-name">Ứng dụng thực tế (20đ)</span>
                   <span className="criteria-score font-mono">{gradingResult.rubric_scores?.application_score || 0} / 20</span>
-                  <p className="criteria-desc">Liên hệ thực tế hoặc tình huống ứng dụng cụ thể.</p>
+                  <p className="criteria-desc">Nêu được bối cảnh áp dụng hoặc giới hạn sử dụng.</p>
                 </div>
               </div>
 
@@ -885,52 +967,68 @@ export default function TutorView({
               <div className="rubric-feedback-boxes">
                 <div className="feedback-box strengths-box">
                   <h5 className="fb-title text-mastered">Điểm mạnh ghi nhận:</h5>
-                  <p className="fb-text">{gradingResult.strengths || 'Lời giải thích có tính liên tưởng tốt.'}</p>
+                  <div className="fb-text">
+                    <Suspense fallback={<p>{gradingResult.strengths}</p>}>
+                      <TutorAnswer content={gradingResult.strengths || 'Lời giải thích rõ ý và có liên hệ tốt.'} />
+                    </Suspense>
+                  </div>
                 </div>
 
                 <div className="feedback-box areas-box">
                   <h5 className="fb-title text-decay">Gợi ý hoàn thiện thêm:</h5>
-                  <p className="fb-text">{gradingResult.areas_for_improvement || 'Có thể bổ sung thêm ví dụ cụ thể hơn về việc áp dụng.'}</p>
+                  <div className="fb-text">
+                    <Suspense fallback={<p>{gradingResult.areas_for_improvement}</p>}>
+                      <TutorAnswer content={gradingResult.areas_for_improvement || 'Có thể bổ sung thêm ví dụ cụ thể hơn về cách áp dụng.'} />
+                    </Suspense>
+                  </div>
                 </div>
               </div>
 
-              {/* 2-Agent Critic Verification Trail (§ 3.1.2 & § 5.2) */}
+              {/* Cross-check Verification Trail */}
               {gradingResult.agent_audit && (
                 <div className="feynman-audit-panel">
                   <div className="feynman-audit-header">
                     <div className="feynman-audit-title">
                       <ShieldCheck size={16} />
-                      <span>Kiểm định Phản biện 2 Tác tử (Generator + Critic · arXiv:2503.11733 § 3.1.2)</span>
+                      <span>Đối chiếu và kiểm tra chéo bài làm</span>
                     </div>
                     <div className="feynman-audit-badges font-mono">
                       {gradingResult.agent_audit.overpraise_checked && (
-                        <span className="audit-tag">Chống khen sáo rỗng</span>
+                        <span className="audit-tag">Chống chấm lỏng tay</span>
                       )}
                       <span className="audit-tag">
-                        {gradingResult.agent_audit.grounding_verified ? 'Đã đối chiếu PDF gốc' : 'Đối chiếu tri thức môn học'}
+                        {gradingResult.agent_audit.grounding_verified ? 'Đã đối chiếu PDF gốc' : 'Đối chiếu nội dung môn học'}
                       </span>
                     </div>
                   </div>
 
                   {gradingResult.pedagogical_verdict && (
-                    <p className="audit-verdict-line">{gradingResult.pedagogical_verdict}</p>
+                    <div className="audit-verdict-line">
+                      <Suspense fallback={<p>{gradingResult.pedagogical_verdict}</p>}>
+                        <TutorAnswer content={gradingResult.pedagogical_verdict} />
+                      </Suspense>
+                    </div>
                   )}
 
                   <div className="feynman-audit-grid">
                     <div className="agent-trace-card">
-                      <span className="agent-step-label font-mono">Agent 1 · Generator Draft</span>
+                      <span className="agent-step-label font-mono">Bước 1 · Chấm nháp theo rubric</span>
                       <p>{gradingResult.agent_audit.generator_draft}</p>
                     </div>
                     <div className="agent-trace-card critic-card">
-                      <span className="agent-step-label font-mono">Agent 2 · Critic và Grounding Verifier</span>
+                      <span className="agent-step-label font-mono">Bước 2 · Kiểm tra chéo & Đối chiếu nguồn</span>
                       <p>{gradingResult.agent_audit.critic_verification}</p>
                     </div>
                   </div>
 
                   {gradingResult.agent_audit.next_revision_prompt && (
                     <div className="audit-socratic-box">
-                      <span className="task-badge">Câu hỏi gợi mở Socratic để nâng cấp lời giải thích:</span>
-                      <p className="fb-text">{gradingResult.agent_audit.next_revision_prompt}</p>
+                      <span className="task-badge">Câu hỏi gợi mở để bổ sung ý:</span>
+                      <div className="fb-text">
+                        <Suspense fallback={<p>{gradingResult.agent_audit.next_revision_prompt}</p>}>
+                          <TutorAnswer content={gradingResult.agent_audit.next_revision_prompt} />
+                        </Suspense>
+                      </div>
                     </div>
                   )}
 
@@ -1484,10 +1582,29 @@ export default function TutorView({
         }
         .probe-question-text {
           margin: 0;
-          font-size: 0.95rem;
-          font-weight: 650;
-          line-height: 1.58;
+          font-size: 1.02rem;
+          font-weight: 600;
+          line-height: 1.65;
           color: var(--ink);
+        }
+        .probe-question-text .tutor-answer,
+        .task-desc .tutor-answer,
+        .fb-text .tutor-answer,
+        .audit-verdict-line .tutor-answer {
+          font-size: inherit;
+          line-height: inherit;
+          color: inherit;
+        }
+        .probe-question-text .tutor-answer p,
+        .task-desc .tutor-answer p,
+        .fb-text .tutor-answer p,
+        .audit-verdict-line .tutor-answer p {
+          margin: 0;
+        }
+        .probe-question-text .tutor-answer p + p,
+        .task-desc .tutor-answer p + p,
+        .fb-text .tutor-answer p + p {
+          margin-top: 8px;
         }
         .probe-plan-note {
           margin: 0;

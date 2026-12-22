@@ -934,10 +934,10 @@ class MultiAgentDialogueKTEngine:
     @staticmethod
     def select_tier(mastery: float) -> Tuple[str, str, float]:
         if mastery < 0.40:
-            return ("FOUNDATIONAL_MECHANISM", "Dò bản chất & kết nối tiên quyết", 0.45)
+            return ("FOUNDATIONAL_MECHANISM", "Kiến thức nền tảng", 0.45)
         if mastery < 0.75:
-            return ("CAUSAL_REASONING", "Vấn đáp cơ chế nhân quả (Socratic)", 0.65)
-        return ("BOUNDARY_COUNTEREXAMPLE", "Thử thách điều kiện biên & phản ví dụ", 0.82)
+            return ("CAUSAL_REASONING", "Vận dụng & cơ chế", 0.65)
+        return ("BOUNDARY_COUNTEREXAMPLE", "Điều kiện giới hạn & ngoại lệ", 0.82)
 
     @classmethod
     async def generate_probe(
@@ -948,6 +948,8 @@ class MultiAgentDialogueKTEngine:
         prerequisite_names: List[str],
         current_mastery: float,
         passages: Optional[List[Any]] = None,
+        exclude_question: str = "",
+        variant: int = 0,
     ) -> DialogueProbeResponse:
         passages_list = list(passages or [])
         tier, tier_label, _ = cls.select_tier(current_mastery)
@@ -957,27 +959,39 @@ class MultiAgentDialogueKTEngine:
             try:
                 from google.genai import types
 
+                exclude_note = (
+                    f"\n- Tránh lặp lại câu hỏi trước đó (hãy hỏi theo một góc độ hoặc ví dụ khác): \"{exclude_question[:320]}\""
+                    if exclude_question
+                    else ""
+                )
                 prompt = f"""
-Bạn là Administrator Agent trong hệ thống Multi-Agent Knowledge Tracing (arXiv:2503.11733 §3.2.2 — Administrator, Judger, Critic).
-Hãy thiết kế 1 câu hỏi vấn đáp ngắn gọn bằng tiếng Việt để dò chính xác ranh giới hiểu thực sự của học viên về "{concept_name}".
+Bạn đang thiết kế 1 câu hỏi vấn đáp ngắn gọn bằng tiếng Việt để kiểm tra mức độ hiểu thực sự của học viên về "{concept_name}".
 
-- Điểm Mastery hiện tại: {round(current_mastery * 100)}% -> Cấp độ dò: {tier} ({tier_label})
+- Mức nắm vững hiện tại: {round(current_mastery * 100)}% -> Nhóm câu hỏi: {tier} ({tier_label})
 - Định nghĩa khái niệm: {concept_description}
-- Tiên quyết liên quan: {', '.join(prerequisite_names) if prerequisite_names else 'Không có'}
+- Kiến thức nền liên quan: {', '.join(prerequisite_names) if prerequisite_names else 'Không có'}
 - Trích đoạn tài liệu:
 {_format_passages_block(passages_list)}
+{exclude_note}
+
+Yêu cầu:
+- Câu hỏi dài 1-2 câu, trực diện, tự nhiên, tránh dùng các cụm từ rập khuôn như "cơ chế nhân quả", "ẩn dụ đời thường", "giải thích sư phạm".
+- Nếu có công thức toán học thì viết chuẩn LaTeX $...$ để hiển thị đẹp.
 
 Trả về JSON:
 {{
-  "probe_question": "Câu hỏi vấn đáp sâu sắc (1-2 câu, yêu cầu giải thích cơ chế/lý do)...",
-  "administrator_plan": "Mục tiêu chẩn đoán của Administrator Agent...",
+  "probe_question": "Câu hỏi vấn đáp ngắn gọn, rõ ý...",
+  "administrator_plan": "Mục tiêu kiểm tra ngắn gọn...",
   "target_criteria": ["Tiêu chí 1", "Tiêu chí 2", "Tiêu chí 3"]
 }}
 """
                 resp = await generate_content(
                     model=settings.GEMINI_MODEL,
                     contents=prompt,
-                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.25),
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.55 if exclude_question else 0.25,
+                    ),
                 )
                 data = json.loads(_clean_json_text(resp.text))
                 if data.get("probe_question"):
@@ -996,48 +1010,69 @@ Trả về JSON:
             except Exception as exc:
                 logger.warning("Gemini Dialogue Probe fallback (%s): %s", type(exc).__name__, exc)
 
-        # Deterministic Administrator Probe grounded in DAG & Mastery Tier
+        # Deterministic varied probes grounded in DAG & Mastery Tier
         prereq_lead = prerequisite_names[0] if prerequisite_names else None
         if tier == "FOUNDATIONAL_MECHANISM":
-            q = (
-                f"Hãy giải thích ngắn gọn bằng lời của bạn: Bản chất của **{concept_name}** dùng để giải quyết vấn đề gì"
-                + (f", và nó dựa trên kiến thức nền **{prereq_lead}** như thế nào?" if prereq_lead else " và hoạt động theo nguyên lý cốt lõi nào?")
-            )
-            plan = (
-                f"Administrator chọn tầng Nền tảng ({round(current_mastery * 100)}% Mastery): kiểm tra xem học viên có nắm đúng định nghĩa "
-                + (f"và cầu nối tiên quyết '{prereq_lead}' hay không." if prereq_lead else "và cơ chế xuất phát hay không.")
-            )
+            candidates = [
+                (
+                    f"Hãy giải thích ngắn gọn bằng lời của bạn: **{concept_name}** giải quyết vấn đề gì"
+                    + (f" và liên hệ thế nào với **{prereq_lead}**?" if prereq_lead else " và hoạt động dựa trên ý tưởng chính nào?")
+                ),
+                (
+                    f"Nếu cần tóm tắt bản chất cốt lõi của **{concept_name}** trong 2–3 câu kèm một ví dụ đơn giản, bạn sẽ trình bày ra sao?"
+                ),
+                (
+                    f"Điều gì khiến **{concept_name}** cần thiết trong bài toán này"
+                    + (f" sau khi ta đã có **{prereq_lead}**?" if prereq_lead else " thay vì làm theo cách thông thường?")
+                ),
+            ]
+            plan = f"Kiểm tra nền tảng ({round(current_mastery * 100)}%): làm rõ bản chất của {concept_name}."
             criteria = [
-                f"Nêu đúng mục tiêu/bản chất của {concept_name}",
-                f"Liên kết hợp lý với {prereq_lead}" if prereq_lead else "Trình bày được nguyên lý cốt lõi không học vẹt",
-                "Diễn đạt mạch lạc bằng lập luận nhân quả",
+                f"Nêu đúng mục tiêu cốt lõi của {concept_name}",
+                f"Liên kết hợp lý với {prereq_lead}" if prereq_lead else "Trình bày đúng nguyên lý hoạt động",
+                "Diễn đạt mạch lạc bằng lời của mình",
             ]
         elif tier == "CAUSAL_REASONING":
-            q = (
-                f"Trong quá trình vận dụng **{concept_name}**, nếu ta thay đổi tham số hoặc điều kiện đầu vào chính, "
-                "kết quả đầu ra sẽ biến đổi theo cơ chế nhân quả như thế nào? Hãy nêu 1 ví dụ minh họa ngắn."
-            )
-            plan = (
-                f"Administrator chọn tầng Nhân quả Socratic ({round(current_mastery * 100)}% Mastery): buộc học viên giải thích quan hệ 'Tại sao / Khi thay đổi X thì Y đổi thế nào' thay vì nhắc lại định nghĩa."
-            )
+            candidates = [
+                (
+                    f"Khi vận dụng **{concept_name}**, nếu một tham số hoặc điều kiện đầu vào chính thay đổi, kết quả đầu ra sẽ biến đổi ra sao? Hãy nêu một ví dụ ngắn."
+                ),
+                (
+                    f"Vì sao **{concept_name}** đạt được hiệu quả như mong muốn? Nếu bỏ qua một bước quan trọng trong quy trình của nó thì điều gì sẽ xảy ra?"
+                ),
+                (
+                    f"Hãy phân tích một tình huống cụ thể sử dụng **{concept_name}** và chỉ ra yếu tố nào quyết định độ chính xác hoặc hiệu năng của kết quả."
+                ),
+            ]
+            plan = f"Kiểm tra vận dụng ({round(current_mastery * 100)}%): làm rõ cách hoạt động khi điều kiện thay đổi."
             criteria = [
-                f"Giải thích được mối quan hệ nhân quả bên trong {concept_name}",
-                "Đưa ra được ví dụ hoặc kịch bản biến thiên hợp lý",
-                "Không nhầm lẫn vai trò của các thành phần/tham số",
+                f"Giải thích đúng cách hoạt động bên trong {concept_name}",
+                "Đưa ra được ví dụ hoặc kịch bản hợp lý",
+                "Không nhầm lẫn vai trò của các thành phần chính",
             ]
         else:
-            q = (
-                f"Khi nào **{concept_name}** sẽ gặp giới hạn, suy giảm hiệu quả hoặc dẫn tới kết luận sai nếu áp dụng máy móc? "
-                "Bạn sẽ kiểm tra điều kiện biên nào trước khi dùng?"
-            )
-            plan = (
-                f"Administrator chọn tầng Thử thách Biên ({round(current_mastery * 100)}% Mastery): kiểm định độ hiểu sâu qua phản ví dụ và điều kiện giới hạn."
-            )
-            criteria = [
-                f"Chỉ ra được điều kiện áp dụng hoặc giả thiết giới hạn của {concept_name}",
-                "Phân tích được hậu quả khi vi phạm giả thiết",
-                "Đề xuất cách kiểm chứng hoặc hướng khắc phục hợp lý",
+            candidates = [
+                (
+                    f"Trong trường hợp nào **{concept_name}** sẽ suy giảm hiệu quả hoặc cho kết quả sai nếu áp dụng máy móc? Bạn sẽ kiểm tra điều kiện nào trước khi dùng?"
+                ),
+                (
+                    f"Hãy đưa ra một phản ví dụ hoặc trường hợp ngoại lệ mà **{concept_name}** xử lý kém, và đề xuất cách khắc phục."
+                ),
+                (
+                    f"Nếu so sánh **{concept_name}** với một phương án thay thế khác, điểm đánh đổi lớn nhất về độ phức tạp hoặc độ tin cậy nằm ở đâu?"
+                ),
             ]
+            plan = f"Kiểm tra điều kiện giới hạn ({round(current_mastery * 100)}%): phát hiện ngoại lệ và điểm đánh đổi."
+            criteria = [
+                f"Chỉ ra đúng giới hạn hoặc giả thiết của {concept_name}",
+                "Phân tích được hậu quả khi vi phạm giả thiết",
+                "Đề xuất hướng kiểm chứng hoặc khắc phục hợp lý",
+            ]
+
+        idx = abs(int(variant)) % len(candidates)
+        q = candidates[idx]
+        if exclude_question and q.strip() == exclude_question.strip():
+            q = candidates[(idx + 1) % len(candidates)]
 
         return DialogueProbeResponse(
             concept_id=concept_id,

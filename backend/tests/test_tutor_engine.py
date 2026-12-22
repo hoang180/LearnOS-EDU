@@ -645,3 +645,50 @@ async def test_english_oos_query_with_vi_concept_skips_expansion_and_single_word
         documents=docs,
     )
     assert vi_oos_single_word_hit == []
+
+
+def test_citation_parser_and_grounding_fallback():
+    """Đảm bảo bắt đủ [1, 2], tự gắn nguồn trùng nội dung và chặn 100% khi AI từ chối ngoài phạm vi."""
+    from app.engines.tutor_engine import _extract_cited_numbers, _infer_grounded_citations
+    from app.services.tutor_sources import TutorPassage
+
+    assert _extract_cited_numbers("Theo tài liệu [1, 3] và [Nguồn 2] kèm [4].", 4) == [1, 2, 3, 4]
+    assert _extract_cited_numbers("Chỉ có [1] và [9].", 3) == [1]
+
+    passages = [
+        TutorPassage("d1", "algo.pdf", 12, "Bảng băm dùng hàm băm để ánh xạ khóa vào các ngăn mảng với độ phức tạp trung bình O(1)."),
+        TutorPassage("d1", "algo.pdf", 15, "Khi đụng độ xảy ra trong bảng băm, kỹ thuật nối kết riêng lưu danh sách phần tử tại cùng một ngăn."),
+    ]
+    in_scope_reply = (
+        "Bảng băm sử dụng hàm băm ánh xạ khóa vào ngăn mảng đạt tốc độ trung bình O(1). "
+        "Khi đụng độ xảy ra, kỹ thuật nối kết riêng dùng danh sách tại cùng ngăn để lưu phần tử."
+    )
+    # Dù AI chỉ gắn [1] (quên [2]), cơ chế đối chiếu vẫn phát hiện và gắn đủ cả [1, 2]
+    assert _infer_grounded_citations(in_scope_reply, passages, [1]) == [1, 2]
+
+    # Nếu AI từ chối vì câu hỏi ngoài phạm vi -> tuyệt đối trả về mảng rỗng
+    refusal = "Câu hỏi này nằm ngoài phạm vi tài liệu môn học hiện tại. Bạn hãy quay lại nội dung khóa học."
+    assert _infer_grounded_citations(refusal, passages, [1]) == []
+
+
+@pytest.mark.asyncio
+async def test_feynman_prompt_and_dialogue_probe_rotation(monkeypatch):
+    """Kiểm thử đổi đề bài Giải thích lại và đổi câu hỏi Vấn đáp sinh ra câu khác nhau."""
+    from app.core.config import settings
+    from app.engines.pedagogical_agents_engine import MultiAgentDialogueKTEngine
+    from app.engines.tutor_engine import FeynmanTeachBackGrader
+
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
+
+    p0 = await FeynmanTeachBackGrader.generate_prompt("c1", "Bảng băm", "Ánh xạ khóa", ["Mảng"], variant_index=0)
+    p1 = await FeynmanTeachBackGrader.generate_prompt("c1", "Bảng băm", "Ánh xạ khóa", ["Mảng"], variant_index=1)
+    assert p0["prompt_text"] != p1["prompt_text"]
+    assert p0["angle_label"] != p1["angle_label"]
+
+    q0 = await MultiAgentDialogueKTEngine.generate_probe("c1", "Bảng băm", "Ánh xạ khóa", ["Mảng"], 0.60, variant=0)
+    q1 = await MultiAgentDialogueKTEngine.generate_probe(
+        "c1", "Bảng băm", "Ánh xạ khóa", ["Mảng"], 0.60, exclude_question=q0.probe_question, variant=1
+    )
+    assert q0.probe_question != q1.probe_question
+    assert "nhân quả" not in q0.probe_question.lower()
+    assert "nhân quả" not in q1.probe_question.lower()

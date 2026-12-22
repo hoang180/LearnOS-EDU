@@ -445,7 +445,7 @@ export default function QuizView({
                   <div className="pedagogical-advice">
                     <span className="advice-title">
                       <Sparkles size={14} />
-                      Hướng dẫn tư duy sư phạm:
+                      Gợi ý cách làm:
                     </span>
                     <p className="advice-content">
                       {result.misconception_analysis.pedagogical_feedback}
@@ -470,7 +470,7 @@ export default function QuizView({
                 <div className="pedagogical-explanation-box">
                   <span className="advice-title">
                     <Sparkles size={14} />
-                    Giải thích sư phạm:
+                    Giải thích đáp án:
                   </span>
                   <p className="advice-content">
                     {result.explanation}

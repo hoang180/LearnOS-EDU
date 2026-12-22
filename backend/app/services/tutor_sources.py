@@ -378,7 +378,7 @@ def _find_tutor_passages_internal(
             score *= 0.12
         scores.append((score, passage))
 
-    return _dedupe_ranked(scores, 3)
+    return _dedupe_ranked(scores, 4)
 
 
 def find_tutor_passages(
@@ -388,7 +388,7 @@ def find_tutor_passages(
     documents,
     extra_terms: Sequence[str] | None = None,
 ) -> list[TutorPassage]:
-    """Return up to three short, distinct excerpts from the authorized course."""
+    """Return up to four short, distinct excerpts from the authorized course."""
     return _find_tutor_passages_internal(
         concept_name, question, previous_question, documents, extra_terms=extra_terms
     )
@@ -400,7 +400,7 @@ async def find_tutor_passages_async(
     previous_question: str,
     documents: Sequence,
 ) -> list[TutorPassage]:
-    """Tra cứu trích đoạn cho Gia sư, tự mở rộng từ khóa song ngữ khi tài liệu lệch ngôn ngữ."""
+    """Tra cứu trích đoạn cho Gia sư, tự mở rộng từ khóa song ngữ hoặc đồng nghĩa khi cần."""
     from app.services.tutor_groundwork import is_tutor_followup
 
     docs = list(documents or [])
@@ -408,7 +408,9 @@ async def find_tutor_passages_async(
         _find_tutor_passages_internal, concept_name, question, previous_question, docs
     )
     q_norm = normalized(question)
-    is_followup = is_tutor_followup(question) or "khai niem nay" in q_norm or len(_terms(question)) <= 1
+    q_terms = _terms(question)
+    topic_terms = _terms(concept_name)
+    is_followup = is_tutor_followup(question) or "khai niem nay" in q_norm or len(q_terms) <= 1
     expand_texts = (
         [question, previous_question, concept_name]
         if is_followup
@@ -416,18 +418,27 @@ async def find_tutor_passages_async(
     )
     direction = _detect_expansion_direction(expand_texts, docs)
     query_has_vi = bool(_VI_DIACRITIC_RE.search(" ".join(t for t in expand_texts if t)))
+    # Mở rộng từ khóa khi lệch ngôn ngữ HOẶC khi cùng ngôn ngữ nhưng truy vấn liên quan chủ đề mà khớp trực tiếp ít (< 2 đoạn)
+    same_lang_on_topic = (
+        direction is None
+        and len(direct) < 2
+        and (is_followup or bool(q_terms & topic_terms))
+    )
+    target_lang = direction or ("Vietnamese" if query_has_vi else "English")
     should_expand = (
-        direction is not None
-        and settings.GEMINI_API_KEY
-        and (len(direct) == 0 or (len(direct) < 2 and query_has_vi and direction == "English"))
+        settings.GEMINI_API_KEY
+        and (
+            (direction is not None and (len(direct) == 0 or (len(direct) < 2 and query_has_vi and direction == "English")))
+            or same_lang_on_topic
+        )
     )
     if not should_expand:
         return direct
 
-    expanded = await expand_cross_lingual_terms(expand_texts, direction)
+    expanded = await expand_cross_lingual_terms(expand_texts, target_lang)
     if not expanded:
         return direct
-    return await asyncio.to_thread(
+    expanded_passages = await asyncio.to_thread(
         _find_tutor_passages_internal,
         concept_name,
         question,
@@ -435,6 +446,16 @@ async def find_tutor_passages_async(
         docs,
         expanded,
     )
+    if not expanded_passages:
+        return direct
+    # Gộp giữ các đoạn khớp trực tiếp có thứ hạng cao nếu kết quả mở rộng còn thiếu
+    merged = list(expanded_passages)
+    seen = {(p.document_id, p.page) for p in merged}
+    for p in direct:
+        if (p.document_id, p.page) not in seen and len(merged) < 4:
+            seen.add((p.document_id, p.page))
+            merged.append(p)
+    return merged[:4]
 
 
 def _extract_concept_phrases(concept_name: str) -> list[str]:
