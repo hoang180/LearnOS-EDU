@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 class UserRegisterRequest(BaseModel):
     email: str
-    password: str = Field(min_length=6, max_length=256)
+    password: str = Field(min_length=1, max_length=256)
     full_name: str
     role: Optional[str] = "student"  # 'student' or 'teacher' or 'admin'
 

@@ -1386,53 +1386,247 @@ textarea:focus {
    Access / Login Split Page
    ========================================================================== */
 
+@keyframes accessFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes accessShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  85% { transform: translateX(2px); }
+}
+
+@keyframes accessGraphPulse {
+  from { stroke-dashoffset: 260; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes accessDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.25); }
+}
+
+@keyframes accessOrbitSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .access-page {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
   min-height: 100svh;
   background: var(--canvas);
 }
+
+/* Left Hero: Royal Blue + White Interactive Knowledge Space */
 .access-cover {
+  --px: 0;
+  --py: 0;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 32px;
-  padding: clamp(32px, 5vw, 72px);
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(28px, 4.4vw, 56px) clamp(28px, 4.8vw, 64px);
   min-height: 100%;
   color: #ffffff;
-  background: linear-gradient(155deg, #003ea6 0%, #0d5bdb 55%, #1668eb 100%);
+  background: linear-gradient(150deg, #003594 0%, #0d5bdb 52%, #196df2 100%);
 }
-.access-wordmark, .cover-caption, .cover-features { position: relative; z-index: 1; }
+
+.access-cover-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255 / 16%) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(circle at 38% 45%, #000 18%, transparent 82%);
+  opacity: 0.55;
+}
+
+.access-cover-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(56px);
+  transition: transform 320ms var(--ease-out);
+  will-change: transform;
+}
+.access-cover-orb-a {
+  width: 420px;
+  height: 420px;
+  top: -140px;
+  right: -120px;
+  background: radial-gradient(circle, rgb(255 255 255 / 26%) 0%, rgb(147 197 253 / 8%) 55%, transparent 72%);
+  transform: translate3d(calc(var(--px) * -18px), calc(var(--py) * -14px), 0);
+}
+.access-cover-orb-b {
+  width: 360px;
+  height: 360px;
+  bottom: -150px;
+  left: -100px;
+  background: radial-gradient(circle, rgb(147 197 253 / 24%) 0%, rgb(255 255 255 / 6%) 55%, transparent 75%);
+  transform: translate3d(calc(var(--px) * 16px), calc(var(--py) * 16px), 0);
+}
+
+.access-graph-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.55;
+  transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -8px), 0);
+  transition: transform 280ms var(--ease-out);
+}
+.access-graph-bg .graph-edges path {
+  stroke: rgb(255 255 255 / 14%);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 5;
+}
+.access-graph-bg .graph-pulses path {
+  stroke: rgb(255 255 255 / 42%);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 28 232;
+  animation: accessGraphPulse 9s linear infinite;
+}
+.access-graph-bg .graph-pulses path:nth-child(2) {
+  animation-duration: 11.5s;
+  animation-delay: -3s;
+}
+.access-graph-bg .graph-pulses path:nth-child(3) {
+  animation-duration: 7.5s;
+  animation-delay: -5s;
+}
+.access-graph-bg .graph-nodes circle {
+  fill: rgb(255 255 255 / 28%);
+  stroke: rgb(255 255 255 / 45%);
+  stroke-width: 1.5;
+}
+.access-graph-bg .graph-nodes .graph-node-accent {
+  fill: rgb(255 255 255 / 72%);
+  stroke: rgb(255 255 255 / 26%);
+  stroke-width: 6;
+}
+
+.access-cover-top,
+.cover-caption,
+.cover-features {
+  position: relative;
+  z-index: 1;
+}
+
+.access-cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .access-wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 750;
-  font-size: clamp(22px, 2vw, 28px);
-  letter-spacing: -0.02em;
+  gap: 11px;
+  font-weight: 760;
+  font-size: clamp(21px, 1.9vw, 26px);
+  letter-spacing: -0.025em;
+  color: #ffffff;
 }
-.access-wordmark svg { width: 1.2em; height: 1.2em; }
-.cover-caption { margin: 0; max-width: 520px; }
-.cover-line { display: block; background: rgb(255 255 255 / 38%); width: 42px; height: 2px; margin-bottom: 16px; }
+.access-wordmark-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 16%);
+  border: 1px solid rgb(255 255 255 / 26%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%);
+  backdrop-filter: blur(8px);
+}
+.access-wordmark svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 500ms var(--ease-out);
+}
+.access-wordmark:hover svg {
+  animation: accessOrbitSlow 6s linear infinite;
+}
+
+.access-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: rgb(255 255 255 / 92%);
+  background: rgb(255 255 255 / 12%);
+  border: 1px solid rgb(255 255 255 / 20%);
+  backdrop-filter: blur(8px);
+}
+.access-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: accessDotPulse 2.4s ease-in-out infinite;
+}
+.access-status-pill.is-online .access-status-dot {
+  background: #bbf7d0;
+  box-shadow: 0 0 0 3px rgb(187 247 208 / 24%);
+}
+.access-status-pill.is-offline .access-status-dot {
+  background: #fde68a;
+  animation: none;
+}
+
+.cover-caption {
+  margin: 0;
+  max-width: 540px;
+  animation: accessFadeUp 360ms var(--ease-out);
+}
+.cover-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 88%);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  margin-bottom: 14px;
+}
 .cover-caption h2 {
-  font: 750 clamp(30px, 3.2vw, 44px)/1.18 var(--font-display);
+  font: 750 clamp(28px, 3vw, 40px)/1.16 var(--font-display);
   letter-spacing: -0.03em;
   color: #ffffff;
   margin-bottom: 12px;
 }
 .cover-caption p {
   color: rgb(255 255 255 / 86%);
-  font-size: 0.96rem;
-  line-height: 1.55;
+  font-size: 0.94rem;
+  line-height: 1.58;
   margin: 0;
 }
+
+/* Feature Cards */
 .cover-features {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
   max-width: 560px;
+  animation: accessFadeUp 340ms var(--ease-out);
 }
 .cover-feature-item {
   display: flex;
@@ -1440,25 +1634,34 @@ textarea:focus {
   gap: 12px;
   padding: 15px 16px;
   border-radius: 13px;
+  text-align: left;
+  color: #ffffff;
   background: rgb(255 255 255 / 11%);
   border: 1px solid rgb(255 255 255 / 18%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
   backdrop-filter: blur(8px);
+  transition: transform 200ms var(--ease-out), background-color 180ms ease, border-color 180ms ease;
+}
+.cover-feature-item:hover {
+  background: rgb(255 255 255 / 17%);
+  border-color: rgb(255 255 255 / 32%);
+  transform: translateY(-2px);
 }
 .cover-feature-icon {
   width: 36px;
   height: 36px;
   border-radius: 10px;
   background: rgb(255 255 255 / 16%);
-  border: 1px solid rgb(255 255 255 / 18%);
+  border: 1px solid rgb(255 255 255 / 20%);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   color: #ffffff;
 }
+.cover-feature-text { min-width: 0; }
 .cover-feature-item strong {
   display: block;
-  font-size: 0.87rem;
+  font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: #ffffff;
@@ -1466,82 +1669,513 @@ textarea:focus {
 }
 .cover-feature-item span {
   display: block;
-  font-size: 0.77rem;
-  color: rgb(255 255 255 / 84%);
+  font-size: 0.76rem;
+  color: rgb(255 255 255 / 82%);
   line-height: 1.4;
 }
 
-.access-panel { display: grid; place-items: center; padding: 36px clamp(24px, 4vw, 64px); color: var(--ink); }
+/* Right Auth Panel */
+.access-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 48px clamp(20px, 4vw, 60px) 36px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 85% 12%, rgb(13 91 219 / 6%), transparent 46%),
+    var(--canvas);
+}
+
 .access-content {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: clamp(24px, 3vw, 34px);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 14px 36px rgb(13 91 219 / 7%), var(--shadow-sm);
+  animation: accessFadeUp 420ms var(--ease-out);
 }
+:root[data-theme="dark"] .access-content {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Sliding Role Pill */
 .access-roles {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
   border: 1px solid var(--line);
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--navy);
   margin-bottom: 22px;
 }
+.access-role-thumb {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgb(13 91 219 / 12%), 0 1px 2px rgb(15 23 42 / 6%);
+  transition: transform 240ms var(--ease-out);
+  pointer-events: none;
+}
+.access-roles.is-teacher .access-role-thumb {
+  transform: translateX(100%);
+}
 .access-roles button {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   padding: 8px 14px;
-  min-height: 36px;
+  min-height: 38px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--muted);
   background: transparent;
-  font-weight: 600;
-  font-size: 0.84rem;
+  font-weight: 650;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+.access-roles button:hover:not(:disabled) {
+  color: var(--ink);
 }
 .access-roles button[aria-pressed="true"] {
   color: var(--accent);
-  background: var(--paper);
-  box-shadow: var(--shadow-sm);
+}
+
+.access-head {
+  animation: accessFadeUp 260ms var(--ease-out);
 }
 .access-content h1 {
-  font: 730 1.65rem/1.2 var(--font-display);
+  font: 740 1.62rem/1.2 var(--font-display);
   letter-spacing: -0.025em;
   color: var(--ink);
 }
-.access-intro { color: var(--muted); font-size: 0.86rem; margin: 6px 0 22px; }
-.access-content form { display: flex; flex-direction: column; }
-.access-content label { display: grid; gap: 7px; font-size: 0.84rem; font-weight: 600; color: var(--ink); }
-.access-content input {
+.access-intro {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin: 6px 0 20px;
+}
+
+.access-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.access-field {
+  display: grid;
+  gap: 6px;
+}
+.access-field-animated {
+  animation: accessFadeUp 260ms var(--ease-out);
+}
+.access-field label {
+  font-size: 0.83rem;
+  font-weight: 620;
+  color: var(--ink);
+}
+.access-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.access-capslock-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--tint);
+  border: 1px solid var(--line-focus);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.access-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.access-input-icon {
+  position: absolute;
+  left: 13px;
+  color: var(--quiet);
+  pointer-events: none;
+  transition: color 180ms ease;
+}
+.access-input-wrap:focus-within .access-input-icon {
+  color: var(--accent);
+}
+
+.access-content input:not([type="checkbox"]) {
   width: 100%;
   min-width: 0;
-  height: 46px;
-  padding: 0 14px;
+  height: 45px;
+  padding: 0 14px 0 40px;
   border: 1px solid var(--line-light);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--ink);
   background: var(--paper-elevated);
-  font-size: 15px;
+  font-size: 0.93rem;
   font-weight: 450;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 .access-content input::placeholder { color: var(--quiet); }
-.access-content input:focus { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: none; border-color: var(--accent); }
-.access-content label + label { margin-top: 16px; }
-.access-password { position: relative; margin-top: 7px; }
+.access-content input:not([type="checkbox"]):hover {
+  border-color: var(--line-focus);
+}
+.access-content input:not([type="checkbox"]):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3.5px rgb(13 91 219 / 14%);
+}
+.access-input-wrap.is-invalid input {
+  border-color: var(--gap);
+}
+.access-input-wrap.is-valid input {
+  border-color: var(--accent);
+}
+
 .access-password input { padding-right: 46px; }
-.access-password button { position: absolute; inset: 3px 3px 3px auto; width: 40px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; border-radius: 6px; }
-.access-submit { margin-top: 24px; min-height: 46px; gap: 10px; background: var(--accent); color: var(--on-accent); }
-.access-submit:hover { background: var(--accent-hover); color: var(--on-accent); }
+.access-eye-btn {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  width: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.access-eye-btn:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+/* Password Strength & Policy Checklist */
+.access-password-policy {
+  padding: 12px 13px;
+  border-radius: 11px;
+  background: var(--navy);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 9px;
+}
+.access-strength-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+.strength-text { font-weight: 700; }
+.strength-text.level-0 { color: var(--quiet); }
+.strength-text.level-1 { color: var(--gap); }
+.strength-text.level-2 { color: var(--decay); }
+.strength-text.level-3,
+.strength-text.level-4 { color: var(--accent); }
+
+.access-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.access-strength-bars span {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background-color 220ms ease;
+}
+.access-strength-bars span.is-filled.level-1 { background: var(--gap); }
+.access-strength-bars span.is-filled.level-2 { background: var(--decay); }
+.access-strength-bars span.is-filled.level-3 { background: #3b82f6; }
+.access-strength-bars span.is-filled.level-4 { background: var(--accent); }
+
+.access-policy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+}
+.access-policy-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--quiet);
+  transition: color 180ms ease;
+}
+.access-policy-list li svg {
+  flex-shrink: 0;
+  opacity: 0.4;
+  transition: opacity 180ms ease, transform 200ms var(--ease-out);
+}
+.access-policy-list li.is-met {
+  color: var(--accent);
+  font-weight: 600;
+}
+.access-policy-list li.is-met svg {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.access-field-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 550;
+}
+.access-field-hint.is-error { color: var(--gap); }
+.access-field-hint.is-ok { color: var(--accent); }
+
+/* Remember email row */
+.access-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+.access-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.access-remember input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Error Banner with Shake */
+.access-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--gap-bg);
+  border: 1px solid var(--gap-border);
+  color: var(--gap);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  animation: accessShake 340ms ease;
+}
+.access-error-banner svg { flex-shrink: 0; margin-top: 1px; }
+
+/* Primary Submit Button with Sheen & Arrow Nudge */
+.access-submit {
+  position: relative;
+  overflow: hidden;
+  margin-top: 6px;
+  min-height: 46px;
+  border-radius: 10px;
+  gap: 10px;
+  background: linear-gradient(135deg, #0d5bdb 0%, #0a4bc0 100%);
+  color: var(--on-accent);
+  box-shadow: 0 8px 20px rgb(13 91 219 / 24%);
+  transition: transform 180ms var(--ease-out), box-shadow 200ms ease, filter 180ms ease;
+}
+.access-submit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 22%) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 520ms var(--ease-out);
+  pointer-events: none;
+}
+.access-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0a4bc0 0%, #083d9e 100%);
+  color: var(--on-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgb(13 91 219 / 30%);
+}
+.access-submit:hover:not(:disabled)::after {
+  transform: translateX(110%);
+}
+.access-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+.access-submit-arrow {
+  transition: transform 200ms var(--ease-out);
+}
+.access-submit:hover:not(:disabled) .access-submit-arrow {
+  transform: translateX(3px);
+}
 .access-panel button:disabled { opacity: 0.65; cursor: wait; }
-.access-error { margin-top: 14px; color: var(--gap); font-size: 0.85rem; }
-.access-register { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: 0.83rem; margin-top: 18px; }
-.access-register button { border: 0; background: transparent; color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+.access-footer-actions {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.access-register {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.83rem;
+  margin: 0;
+}
+.access-register button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 660;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.access-register button:hover { color: var(--accent-hover); }
+
+.access-overview-trigger {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 0.8rem;
+  font-weight: 560;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.access-overview-trigger:hover { color: var(--accent); }
+
+/* Overview Modal */
+.access-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--scrim);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: accessFadeUp 200ms var(--ease-out);
+}
+.access-modal {
+  width: 100%;
+  max-width: 520px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow-elevated);
+  color: var(--ink);
+}
+.access-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.access-modal-kicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.access-modal-head h2 {
+  font: 740 1.25rem/1.25 var(--font-display);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.access-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--navy);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.access-modal-close:hover {
+  color: var(--accent);
+  border-color: var(--line-focus);
+}
+.access-modal-steps {
+  display: grid;
+  gap: 12px;
+}
+.access-modal-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--navy);
+  border: 1px solid var(--line);
+}
+.access-modal-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font: 700 0.76rem/1 var(--font-mono);
+  background: var(--tint);
+  color: var(--accent);
+  border: 1px solid var(--line-focus);
+}
+.access-modal-step strong {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 3px;
+}
+.access-modal-step p {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.access-modal-foot {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+.access-modal-done {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.access-modal-done:hover { background: var(--accent-hover); }
 
 /* Sub-page Unified Tool Headings */
 .workspace .portal-hero-card { padding: 0 0 18px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
@@ -1577,13 +2211,19 @@ textarea:focus {
   .workspace .api-error-banner { margin-left: 0; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .access-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .access-cover { min-height: auto; gap: 18px; padding: 24px 20px; }
+  .access-cover { min-height: auto; gap: 20px; padding: 26px 20px; }
+  .access-cover-top { padding-right: 48px; }
   .access-wordmark { font-size: 20px; }
-  .cover-caption h2 { font-size: 26px; }
+  .cover-caption h2 { font-size: 25px; }
+  .cover-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .access-panel { padding: 24px 16px 36px; align-items: start; }
+}
+
+@media (max-width: 760px) {
   .cover-features { grid-template-columns: 1fr; }
-  .access-panel { padding: 22px 16px 32px; align-items: start; }
+  .access-policy-list { grid-template-columns: 1fr; }
   .workspace-content { padding: 18px 14px; }
   .workspace-heading { align-items: start; flex-wrap: wrap; }
   .workspace-bar { height: 56px; padding-inline: 12px; gap: 8px; }

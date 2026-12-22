@@ -89,8 +89,12 @@ async def test_guided_review_from_teacher_material(clients, diagnostic_correct):
 async def test_session_roles_and_enrollment(clients):
     admin, student = clients
     assert (await student.get("/api/v1/admin/students")).status_code == 403
+    weak = await student.post("/api/v1/auth/register", json={
+        "email": "weak@example.org", "password": "example-pass", "full_name": "Weak pass", "role": "student"})
+    assert weak.status_code == 400
     session = await student.post("/api/v1/auth/register", json={
-        "email": "new@example.org", "password": "example-pass", "full_name": "New learner", "role": "admin"})
+        "email": "new@example.org", "password": "ExamplePass1", "full_name": "New learner", "role": "admin"})
+    assert session.status_code == 201
     assert session.json()["user"]["role"] == "student"
     student.headers["Authorization"] = "Bearer " + session.json()["access_token"]
     assert (await student.get("/api/v1/courses/")).json() == []

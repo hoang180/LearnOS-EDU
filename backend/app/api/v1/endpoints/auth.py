@@ -17,7 +17,17 @@ async def register(
     req: UserRegisterRequest,
     db: AsyncSession = Depends(get_db)
 ):
-    """Đăng ký tài khoản mới cho học viên hoặc giảng viên."""
+    """Đăng ký tài khoản mới cho học viên."""
+    password = req.password
+    if len(password) < 8:
+        raise HTTPException(status_code=400, detail="Mật khẩu cần ít nhất 8 ký tự.")
+    if not any(ch.isupper() for ch in password):
+        raise HTTPException(status_code=400, detail="Mật khẩu cần có ít nhất 1 chữ in hoa (A-Z).")
+    if not any(ch.islower() for ch in password):
+        raise HTTPException(status_code=400, detail="Mật khẩu cần có ít nhất 1 chữ thường (a-z).")
+    if not any(ch.isdigit() for ch in password):
+        raise HTTPException(status_code=400, detail="Mật khẩu cần có ít nhất 1 chữ số (0-9).")
+
     # Kiểm tra email tồn tại
     existing = await db.execute(select(User).where(User.email == req.email.strip().lower()))
     if existing.scalar_one_or_none():
@@ -25,7 +35,7 @@ async def register(
 
     new_user = User(
         email=req.email.strip().lower(),
-        hashed_password=hash_password(req.password),
+        hashed_password=hash_password(password),
         full_name=req.full_name.strip(),
         role="student"
     )
